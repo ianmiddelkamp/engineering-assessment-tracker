@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Runs the Rails test suite against a dedicated app_test database, since DATABASE_URL
+# (set for development in docker-compose.yml) would otherwise point tests at app_development.
+set -euo pipefail
+
+export RAILS_ENV=test
+export DATABASE_URL="${TEST_DATABASE_URL:-postgres://app:app@db:5432/app_test}"
+
+bin/rails db:test:prepare
+exec bin/rails test "$@"

@@ -1,0 +1,97 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { PersonDetail } from './person-detail';
+import { API_BASE_URL } from '../../api-base-url';
+import { Person } from '../../models/person';
+
+function person(overrides: Partial<Person> = {}): Person {
+  return {
+    id: 1,
+    name: 'Jane',
+    is_self: false,
+    current_level_id: 2,
+    current_level_name: 'SWE2',
+    title: null,
+    active: true,
+    avatar_url: null,
+    ...overrides,
+  };
+}
+
+describe('PersonDetail', () => {
+  let component: PersonDetail;
+  let httpMock: HttpTestingController;
+  let router: Router;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [PersonDetail],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '1' }) } },
+        },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(PersonDetail);
+    component = fixture.componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+
+    // flush the constructor's initial reload() calls
+    httpMock.expectOne(`${API_BASE_URL}/people/1`).flush(person());
+    httpMock.expectOne(`${API_BASE_URL}/people/1/notes`).flush([]);
+    httpMock.expectOne((r) => r.url === `${API_BASE_URL}/people/1/assessments`).flush([]);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('assessorKindFor returns self only for the is_self person', () => {
+    expect(component.assessorKindFor(person({ is_self: true }))).toBe('self');
+    expect(component.assessorKindFor(person({ is_self: false }))).toBe('manager');
+  });
+
+  it('navigates to the existing assessment instead of erroring when one already exists', () => {
+    const existing = {
+      id: 42,
+      person_id: 1,
+      level_id: 2,
+      level_name: 'SWE2',
+      assessor_kind: 'manager' as const,
+      period: '2026',
+      status: 'draft' as const,
+      working_toward: null,
+      need_support: null,
+      submitted_at: null,
+      created_at: '',
+      ratings: [],
+    };
+    component.assessments.set([existing]);
+    component.person.set(person({ is_self: false }));
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    component.startAssessment();
+
+    httpMock
+      .expectOne(`${API_BASE_URL}/people/1/assessments`)
+      .flush({ error: ['taken'] }, { status: 422, statusText: 'Unprocessable Entity' });
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/assessments', 42]);
+  });
+
+  it('navigates to the new assessment on success', () => {
+    component.person.set(person({ is_self: true }));
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    component.startAssessment();
+
+    httpMock.expectOne(`${API_BASE_URL}/people/1/assessments`).flush({ id: 99 });
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/assessments', 99]);
+  });
+});
