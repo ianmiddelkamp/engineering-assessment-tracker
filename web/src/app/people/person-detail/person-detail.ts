@@ -12,6 +12,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Assessment, AssessorKind } from '../../models/assessment';
 import { Note, Person } from '../../models/person';
+import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dialog.service';
 import { AssessmentsService } from '../../services/assessments.service';
 import { SUPPRESS_ERROR_ALERT } from '../../services/error.interceptor';
 import { NotesService } from '../../services/notes.service';
@@ -41,6 +42,7 @@ export class PersonDetail {
   private assessmentsService = inject(AssessmentsService);
   private fb = inject(FormBuilder);
   private snackBar = inject(MatSnackBar);
+  private confirmationDialog = inject(ConfirmationDialogService);
 
   personId = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -90,7 +92,17 @@ export class PersonDetail {
   }
 
   archiveNote(note: Note): void {
-    this.notesService.archive(note.id).subscribe(() => this.reload());
+    this.confirmationDialog
+      .confirm({
+        title: 'Archive this note?',
+        message: "It will be hidden from the person's active timeline, but not deleted.",
+        confirmText: 'Archive',
+        destructive: true,
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+        this.notesService.archive(note.id).subscribe(() => this.reload());
+      });
   }
 
   unarchiveNote(note: Note): void {

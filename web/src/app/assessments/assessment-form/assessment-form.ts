@@ -13,6 +13,7 @@ import { Assessment, AssessmentRating, Rating, RATING_LABELS } from '../../model
 import { Competency } from '../../models/rubric';
 import { Note, Person } from '../../models/person';
 import { RubricLevelRange } from '../../rubric/rubric-level-range/rubric-level-range';
+import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dialog.service';
 import { AssessmentsService } from '../../services/assessments.service';
 import { NotesService } from '../../services/notes.service';
 import { PeopleService } from '../../services/people.service';
@@ -41,6 +42,7 @@ export class AssessmentForm {
   private rubricService = inject(RubricService);
   private notesService = inject(NotesService);
   private peopleService = inject(PeopleService);
+  private confirmationDialog = inject(ConfirmationDialogService);
 
   readonly ratingOptions: Rating[] = ['no_basis', 'approaching', 'meeting', 'exceeding'];
   readonly ratingLabels = RATING_LABELS;
@@ -139,8 +141,17 @@ export class AssessmentForm {
   archive(): void {
     const assessment = this.assessment();
     if (!assessment) return;
-    if (!confirm('Archive this assessment? It will be hidden from the person\'s active list.')) return;
-    this.assessmentsService.archive(assessment.id).subscribe((updated) => this.assessment.set(updated));
+    this.confirmationDialog
+      .confirm({
+        title: 'Archive this assessment?',
+        message: "It will be hidden from the person's active list, but not deleted.",
+        confirmText: 'Archive',
+        destructive: true,
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+        this.assessmentsService.archive(assessment.id).subscribe((updated) => this.assessment.set(updated));
+      });
   }
 
   exportUrl(): string {

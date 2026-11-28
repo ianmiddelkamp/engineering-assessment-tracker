@@ -2,9 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { of } from 'rxjs';
 import { PersonDetail } from './person-detail';
 import { API_BASE_URL } from '../../api-base-url';
-import { Person } from '../../models/person';
+import { Note, Person } from '../../models/person';
+import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dialog.service';
 
 function person(overrides: Partial<Person> = {}): Person {
   return {
@@ -24,8 +26,10 @@ describe('PersonDetail', () => {
   let component: PersonDetail;
   let httpMock: HttpTestingController;
   let router: Router;
+  let confirmationDialog: { confirm: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
+    confirmationDialog = { confirm: vi.fn().mockReturnValue(of(true)) };
     TestBed.configureTestingModule({
       imports: [PersonDetail],
       providers: [
@@ -35,6 +39,7 @@ describe('PersonDetail', () => {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: '1' }) } },
         },
+        { provide: ConfirmationDialogService, useValue: confirmationDialog },
       ],
     });
 
@@ -93,5 +98,50 @@ describe('PersonDetail', () => {
     httpMock.expectOne(`${API_BASE_URL}/people/1/assessments`).flush({ id: 99 });
 
     expect(navigateSpy).toHaveBeenCalledWith(['/assessments', 99]);
+  });
+
+  it('archiveNote asks for confirmation and archives on confirm', () => {
+    const note: Note = {
+      id: 5,
+      person_id: 1,
+      competency_id: null,
+      competency_name: null,
+      evidence_id: null,
+      body: 'did a thing',
+      occurred_on: '2026-01-01',
+      archived: false,
+      created_at: '',
+    };
+    confirmationDialog.confirm.mockReturnValue(of(true));
+
+    component.archiveNote(note);
+
+    expect(confirmationDialog.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Archive this note?', destructive: true }),
+    );
+    httpMock.expectOne(`${API_BASE_URL}/notes/5`).flush({ ...note, archived: true });
+    // reload() fires after archiving
+    httpMock.expectOne(`${API_BASE_URL}/people/1`).flush(person());
+    httpMock.expectOne((r) => r.url === `${API_BASE_URL}/people/1/notes`).flush([]);
+    httpMock.expectOne((r) => r.url === `${API_BASE_URL}/people/1/assessments`).flush([]);
+  });
+
+  it('archiveNote does nothing when the confirmation is declined', () => {
+    const note: Note = {
+      id: 5,
+      person_id: 1,
+      competency_id: null,
+      competency_name: null,
+      evidence_id: null,
+      body: 'did a thing',
+      occurred_on: '2026-01-01',
+      archived: false,
+      created_at: '',
+    };
+    confirmationDialog.confirm.mockReturnValue(of(false));
+
+    component.archiveNote(note);
+
+    httpMock.expectNone(`${API_BASE_URL}/notes/5`);
   });
 });

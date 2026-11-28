@@ -2,10 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { of } from 'rxjs';
 import { AssessmentForm } from './assessment-form';
 import { API_BASE_URL } from '../../api-base-url';
 import { Assessment } from '../../models/assessment';
 import { Competency, Level } from '../../models/rubric';
+import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dialog.service';
 
 const LEVELS: Level[] = [
   { id: 1, name: 'SWE1', display_order: 1 },
@@ -51,8 +53,10 @@ function assessment(overrides: Partial<Assessment> = {}): Assessment {
 describe('AssessmentForm', () => {
   let component: AssessmentForm;
   let httpMock: HttpTestingController;
+  let confirmationDialog: { confirm: ReturnType<typeof vi.fn> };
 
   function createWith(assessmentFixture: Assessment) {
+    confirmationDialog = { confirm: vi.fn().mockReturnValue(of(true)) };
     TestBed.configureTestingModule({
       imports: [AssessmentForm],
       providers: [
@@ -62,6 +66,7 @@ describe('AssessmentForm', () => {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ id: '7' }) } },
         },
+        { provide: ConfirmationDialogService, useValue: confirmationDialog },
       ],
     });
 
@@ -102,5 +107,27 @@ describe('AssessmentForm', () => {
   it('isReadOnly is true for final and archived, false for draft', () => {
     createWith(assessment({ status: 'draft' }));
     expect(component.isReadOnly()).toBe(false);
+  });
+
+  it('archive asks for confirmation and archives on confirm', () => {
+    createWith(assessment({ status: 'draft' }));
+    confirmationDialog.confirm.mockReturnValue(of(true));
+
+    component.archive();
+
+    expect(confirmationDialog.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Archive this assessment?', destructive: true }),
+    );
+    httpMock.expectOne(`${API_BASE_URL}/assessments/7`).flush(assessment({ status: 'archived' }));
+    expect(component.isArchived()).toBe(true);
+  });
+
+  it('archive does nothing when the confirmation is declined', () => {
+    createWith(assessment({ status: 'draft' }));
+    confirmationDialog.confirm.mockReturnValue(of(false));
+
+    component.archive();
+
+    httpMock.expectNone(`${API_BASE_URL}/assessments/7`);
   });
 });
