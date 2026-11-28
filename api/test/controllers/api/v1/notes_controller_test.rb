@@ -29,4 +29,37 @@ class Api::V1::NotesControllerTest < ActionDispatch::IntegrationTest
     body = JSON.parse(response.body)
     assert_equal [ newer.id, older.id ], body.map { |n| n["id"] }
   end
+
+  test "index hides archived notes unless include_archived is passed" do
+    active = @person.notes.create!(body: "active", occurred_on: "2026-01-01")
+    archived = @person.notes.create!(body: "archived", occurred_on: "2026-01-01", archived: true)
+
+    get api_v1_person_notes_path(@person)
+    ids = JSON.parse(response.body).map { |n| n["id"] }
+    assert_includes ids, active.id
+    assert_not_includes ids, archived.id
+
+    get api_v1_person_notes_path(@person), params: { include_archived: true }
+    ids = JSON.parse(response.body).map { |n| n["id"] }
+    assert_includes ids, archived.id
+  end
+
+  test "update can edit the body and competency" do
+    note = @person.notes.create!(body: "original", occurred_on: "2026-01-01")
+
+    patch api_v1_note_path(note), params: { note: { body: "edited", competency_id: @competency.id } }, as: :json
+
+    assert_response :success
+    assert_equal "edited", note.reload.body
+    assert_equal @competency, note.reload.competency
+  end
+
+  test "update can archive a note" do
+    note = @person.notes.create!(body: "original", occurred_on: "2026-01-01")
+
+    patch api_v1_note_path(note), params: { note: { archived: true } }, as: :json
+
+    assert_response :success
+    assert note.reload.archived
+  end
 end

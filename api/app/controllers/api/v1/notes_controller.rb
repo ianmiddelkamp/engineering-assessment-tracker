@@ -3,6 +3,7 @@ class Api::V1::NotesController < Api::V1::BaseController
 
   def index
     notes = Person.find(params[:person_id]).notes.order(occurred_on: :desc)
+    notes = notes.active unless ActiveModel::Type::Boolean.new.cast(params[:include_archived])
     render json: notes.map { |n| note_json(n) }
   end
 
@@ -44,11 +45,11 @@ class Api::V1::NotesController < Api::V1::BaseController
   end
 
   def note_params
-    params.require(:note).permit(:competency_id, :body, :occurred_on)
+    params.require(:note).permit(:competency_id, :body, :occurred_on, :archived)
   end
 
   def note_json(note)
-    note.as_json(only: %i[id person_id competency_id evidence_id body occurred_on created_at]).merge(
+    note.as_json(only: %i[id person_id competency_id evidence_id body occurred_on archived created_at]).merge(
       competency_name: note.competency&.name
     )
   end
