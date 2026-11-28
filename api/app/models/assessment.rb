@@ -9,7 +9,8 @@ class Assessment < ApplicationRecord
   validates :assessor_kind, inclusion: { in: ASSESSOR_KINDS }
   validates :status, inclusion: { in: STATUSES }
   validates :period, presence: true
-  validates :assessor_kind, uniqueness: { scope: [ :person_id, :period ] }
+  validates :assessor_kind,
+    uniqueness: { scope: [ :person_id, :period ], conditions: -> { where.not(status: "archived") } }
 
   scope :final, -> { where(status: "final") }
   scope :archived, -> { where(status: "archived") }
