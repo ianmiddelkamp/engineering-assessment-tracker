@@ -14,6 +14,11 @@
             <a [routerLink]="['/people', note.person_id]">{{ note.person_name }}</a>
           </span>
           <span class="competency-chip">{{ note.competency_name || 'General' }}</span>
+          @if (note.value_rating !== null) {
+            <span class="value-rating" [attr.aria-label]="'Note value: ' + note.value_rating + ' out of 5'">
+              ★ {{ note.value_rating }}/5
+            </span>
+          }
           <span class="note-date">{{ note.occurred_on }}</span>
         </div>
         <p>{{ note.body }}</p>

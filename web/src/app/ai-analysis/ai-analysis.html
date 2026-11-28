@@ -1,0 +1,90 @@
+<div class="header">
+  <div>
+    <h1>AI Analysis</h1>
+    <p class="subtitle">Paste or upload content — Claude will identify competency events and who they're about.</p>
+  </div>
+  <a mat-button routerLink="/">← Home</a>
+</div>
+
+<mat-card class="content-card">
+  <div class="upload-row">
+    <button mat-stroked-button type="button" (click)="fileInput.click()">
+      <mat-icon>upload_file</mat-icon>
+      Upload file
+    </button>
+    <span class="or-label">or paste below</span>
+    <input #fileInput type="file" accept=".txt,.md,.csv,.json,.log" (change)="onFileSelected($event)" hidden />
+  </div>
+
+  <form [formGroup]="contentForm">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Source URL (optional)</mat-label>
+      <input matInput formControlName="source_ref" placeholder="https://..." />
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Content</mat-label>
+      <textarea
+        matInput
+        formControlName="content"
+        rows="12"
+        placeholder="Paste Slack threads, 1:1 notes, PR descriptions, emails, meeting notes…"
+      ></textarea>
+    </mat-form-field>
+  </form>
+
+  <button
+    mat-raised-button
+    color="primary"
+    [disabled]="contentForm.invalid || loading()"
+    (click)="analyze()"
+  >
+    @if (loading()) { <mat-spinner diameter="18" /> }
+    @if (!loading()) { <mat-icon>auto_awesome</mat-icon> }
+    {{ loading() ? 'Analyzing…' : 'Find competency events' }}
+  </button>
+  @if (analysisError(); as error) {
+    <p class="analysis-error" role="alert">{{ error }}</p>
+  }
+</mat-card>
+
+@if (events().length) {
+  <div class="results-header">
+    <h2>{{ events().length }} event{{ events().length === 1 ? '' : 's' }} found</h2>
+    <p class="hint">Review each one and save the ones worth keeping.</p>
+  </div>
+
+  <div class="events">
+    @for (event of events(); track $index) {
+      <mat-card class="event-card" [class.saved]="isSaved($index)">
+        <div class="event-meta">
+          <span class="person-chip">{{ event.person_name }}</span>
+          <span class="competency-chip">{{ event.competency_name }}</span>
+          @if (event.occurred_on) {
+            <span class="event-date">{{ event.occurred_on }}</span>
+          }
+          @if (isSaved($index)) {
+            <span class="saved-badge">
+              <mat-icon>check</mat-icon>
+              Saved
+            </span>
+          }
+        </div>
+        <p class="event-summary">{{ event.event_summary }}</p>
+        <blockquote class="suggested-note">{{ event.suggested_note_body }}</blockquote>
+        @if (event.evidence_excerpt) {
+          <blockquote class="evidence-excerpt">{{ event.evidence_excerpt }}</blockquote>
+        }
+        @if (!isSaved($index)) {
+          <app-note-value-rating
+            [rating]="valueRatings().get($index) ?? null"
+            (ratingChange)="setValueRating($index, $event)"
+          />
+          <button mat-raised-button color="primary" (click)="saveNote(event, $index)">
+            <mat-icon>note_add</mat-icon>
+            Save as note
+          </button>
+        }
+      </mat-card>
+    }
+  </div>
+}

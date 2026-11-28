@@ -19,6 +19,7 @@ export interface Note {
   competency_name: string | null;
   body: string;
   occurred_on: string;
+  value_rating: number | null;
   archived: boolean;
   created_at: string;
   evidences: Evidence[];

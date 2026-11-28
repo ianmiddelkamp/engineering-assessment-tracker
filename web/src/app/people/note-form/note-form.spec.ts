@@ -35,12 +35,19 @@ describe('NoteForm', () => {
 
   it('create mode navigates into the new note\'s edit page, not back to the person', () => {
     create({ id: '1' });
-    component.form.setValue({ competency_id: null, occurred_on: new Date('2026-03-10'), body: 'did a thing' });
+    component.form.setValue({
+      competency_id: null,
+      occurred_on: new Date('2026-03-10'),
+      body: 'did a thing',
+      value_rating: 3,
+    });
     const navigateSpy = vi.spyOn(router, 'navigate');
 
     component.submit();
 
-    httpMock.expectOne(`${API_BASE_URL}/people/1/notes`).flush({ id: 42 });
+    const req = httpMock.expectOne(`${API_BASE_URL}/people/1/notes`);
+    expect(req.request.body.note.value_rating).toBe(3);
+    req.flush({ id: 42 });
 
     expect(navigateSpy).toHaveBeenCalledWith(['/people', 1, 'notes', 42, 'edit']);
   });
@@ -52,10 +59,12 @@ describe('NoteForm', () => {
       competency_id: null,
       occurred_on: '2026-03-10',
       body: 'did a thing',
+      value_rating: 4,
       evidences: [{ id: 1, note_id: 42, source_type: 'manual', source_ref: null, raw_content: 'did a thing', occurred_on: '2026-03-10', created_at: '' }],
     });
 
     expect(component.evidences().length).toBe(1);
+    expect(component.form.controls.value_rating.value).toBe(4);
 
     const navigateSpy = vi.spyOn(router, 'navigate');
     component.submit();

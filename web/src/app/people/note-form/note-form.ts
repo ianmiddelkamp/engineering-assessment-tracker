@@ -26,6 +26,7 @@ import { EvidenceService } from '../../services/evidence.service';
 import { NotesService } from '../../services/notes.service';
 import { PeopleService } from '../../services/people.service';
 import { RubricService } from '../../services/rubric.service';
+import { NoteValueRating } from '../../shared/note-value-rating/note-value-rating';
 
 @Component({
   selector: 'app-note-form',
@@ -42,6 +43,7 @@ import { RubricService } from '../../services/rubric.service';
     MatSelectModule,
     MatTooltipModule,
     EvidenceListItem,
+    NoteValueRating,
     RubricLevelRange,
   ],
   templateUrl: './note-form.html',
@@ -76,6 +78,7 @@ export class NoteForm {
     competency_id: [null as number | null],
     occurred_on: [new Date(), Validators.required],
     body: ['', Validators.required],
+    value_rating: [null as number | null],
   });
 
   evidenceForm = this.fb.nonNullable.group(
@@ -112,6 +115,7 @@ export class NoteForm {
         competency_id: note.competency_id,
         occurred_on: new Date(`${note.occurred_on}T00:00:00`),
         body: note.body,
+        value_rating: note.value_rating,
       });
       this.evidences.set(note.evidences);
     });
@@ -124,6 +128,7 @@ export class NoteForm {
       competency_id: value.competency_id,
       body: value.body,
       occurred_on: value.occurred_on.toISOString().slice(0, 10),
+      value_rating: value.value_rating,
     };
 
     if (this.noteId !== null) {

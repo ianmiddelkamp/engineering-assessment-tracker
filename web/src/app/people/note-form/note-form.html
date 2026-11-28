@@ -36,6 +36,11 @@
       <textarea matInput rows="5" formControlName="body"></textarea>
     </mat-form-field>
 
+    <app-note-value-rating
+      [rating]="form.controls.value_rating.value"
+      (ratingChange)="form.controls.value_rating.setValue($event)"
+    />
+
     <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
       {{ isEditing ? 'Save changes' : 'Save note' }}
     </button>

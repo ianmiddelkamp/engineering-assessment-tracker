@@ -18,6 +18,7 @@ function note(overrides: Partial<Note> = {}): Note {
     evidences: [],
     body: 'did a thing',
     occurred_on: '2026-01-01',
+    value_rating: null,
     archived: false,
     created_at: '',
     ...overrides,

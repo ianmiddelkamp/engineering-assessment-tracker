@@ -26,6 +26,7 @@ Rails.application.routes.draw do
       end
 
       resource :activity, only: [ :show ], controller: "activity"
+      resource :analyze, only: [ :create ], controller: "analyze"
     end
   end
 end

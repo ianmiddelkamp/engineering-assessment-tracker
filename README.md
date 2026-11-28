@@ -19,12 +19,11 @@ reviewing notes instead of reconstructing memory from scratch.
 - **Rubric** — competencies × levels, loaded from a YAML file into the database by a seed task.
   Each competency/level pair has behavioral descriptor text, plus "could improve" / "does well"
   examples. Your real rubric is proprietary, so it isn't committed — see "Rubric content" below.
-- **Notes** — a dated, competency-tagged observation about a person. This is the thing you add in
-  the moment, not at year-end.
+- **Notes** — a dated, competency-tagged observation about a person, with an optional 1–5 value
+  rating. This is the thing you add in the moment, not at year-end.
 - **Evidence** — the receipts behind a note: text (markdown supported), a link, or both. A note
-  can carry any number of evidence items. Evidence also backs the record even without a note yet
-  (e.g. the planned AI-extraction flow creates evidence first, then a note once you accept a
-  suggestion).
+  can carry any number of evidence items. The AI analysis page can turn an extracted event into a
+  note with its source excerpt and optional link attached as evidence.
 - **Assessments** — a self-assessment or an assessment of someone else, scoped to a period (e.g.
   "2026"). Rates every competency on a 4-point scale (No basis to judge / Approaching / Meeting /
   Exceeding) against the rubric text for that person's level, with a written example per rating.
@@ -40,6 +39,19 @@ docker compose up
 
 - Web app: http://localhost:4200
 - API: http://localhost:3000
+
+AI analysis requires an Anthropic API key. Add it to a root-level `.env` file
+(which is gitignored) before starting the API:
+
+```dotenv
+ANTHROPIC_API_KEY=your_anthropic_api_key
+```
+
+If Compose is already running, recreate the API container after adding the key:
+
+```bash
+docker compose up -d --force-recreate api
+```
 
 First time setup (migrate the database and seed the rubric):
 

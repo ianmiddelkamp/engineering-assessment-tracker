@@ -8,6 +8,10 @@ export interface NoteFormValue {
   competency_id?: number | null;
   body: string;
   occurred_on: string;
+  value_rating?: number | null;
+  evidence_excerpt?: string;
+  evidence_source_ref?: string;
+  evidence_only?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

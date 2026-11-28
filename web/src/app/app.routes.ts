@@ -5,6 +5,7 @@ import { PersonDetail } from './people/person-detail/person-detail';
 import { NoteForm } from './people/note-form/note-form';
 import { NotesPage } from './notes/notes-page/notes-page';
 import { AssessmentForm } from './assessments/assessment-form/assessment-form';
+import { AiAnalysis } from './ai-analysis/ai-analysis';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -14,4 +15,5 @@ export const routes: Routes = [
   { path: 'people/:id/notes/:noteId/edit', component: NoteForm },
   { path: 'notes', component: NotesPage },
   { path: 'assessments/:id', component: AssessmentForm },
+  { path: 'analyze', component: AiAnalysis },
 ];

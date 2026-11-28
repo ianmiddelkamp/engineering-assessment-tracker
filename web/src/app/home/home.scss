@@ -23,6 +23,11 @@ mat-card {
   margin: 0;
 }
 
+.value-rating {
+  color: var(--mat-sys-primary, #333);
+  margin: 0;
+}
+
 .empty {
   color: var(--mat-sys-on-surface-variant, #666);
 }

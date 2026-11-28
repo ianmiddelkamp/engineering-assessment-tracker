@@ -21,6 +21,34 @@ class Api::V1::NotesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "manual", note.evidences.first.source_type
   end
 
+  test "creating an AI note saves only its excerpt and source link as evidence" do
+    assert_difference "Note.count", 1 do
+      assert_difference "Evidence.count", 1 do
+        post api_v1_person_notes_path(@person),
+          params: {
+            note: {
+              competency_id: @competency.id,
+              body: "Shipped a fix",
+              occurred_on: "2026-03-10",
+              value_rating: 4,
+              evidence_excerpt: "I added coverage for the failing case.",
+              evidence_source_ref: "https://example.com/meeting",
+              evidence_only: true
+            }
+          },
+          as: :json
+      end
+    end
+
+    assert_response :created
+    response_body = JSON.parse(response.body)
+    assert_equal 4, response_body["value_rating"]
+    assert_equal 1, response_body["evidences"].size
+    assert_equal "I added coverage for the failing case.", response_body["evidences"].first["raw_content"]
+    assert_equal "https://example.com/meeting", response_body["evidences"].first["source_ref"]
+    assert_equal "link", response_body["evidences"].first["source_type"]
+  end
+
   test "index returns notes ordered by occurred_on desc" do
     older = @person.notes.create!(body: "older", occurred_on: "2026-01-01")
     newer = @person.notes.create!(body: "newer", occurred_on: "2026-06-01")
@@ -53,6 +81,25 @@ class Api::V1::NotesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "edited", note.reload.body
     assert_equal @competency, note.reload.competency
+  end
+
+  test "update can change the note value rating" do
+    note = @person.notes.create!(body: "original", occurred_on: "2026-01-01", value_rating: 2)
+
+    patch api_v1_note_path(note), params: { note: { value_rating: 5 } }, as: :json
+
+    assert_response :success
+    assert_equal 5, note.reload.value_rating
+    assert_equal 5, JSON.parse(response.body)["value_rating"]
+  end
+
+  test "update rejects a note value rating outside the five star range" do
+    note = @person.notes.create!(body: "original", occurred_on: "2026-01-01", value_rating: 2)
+
+    patch api_v1_note_path(note), params: { note: { value_rating: 6 } }, as: :json
+
+    assert_response :unprocessable_entity
+    assert_equal 2, note.reload.value_rating
   end
 
   test "update can archive a note" do

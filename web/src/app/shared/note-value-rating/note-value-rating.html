@@ -1,0 +1,15 @@
+<span class="rating-label">Note value</span>
+<div class="stars" role="group" aria-label="Note value rating">
+  @for (star of stars; track star) {
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="'Rate ' + star + ' out of 5 stars'"
+      [attr.aria-pressed]="rating() === star"
+      (click)="select(star)"
+    >
+      <mat-icon>{{ isSelected(star) ? 'star' : 'star_outline' }}</mat-icon>
+    </button>
+  }
+</div>
+<span class="rating-value">{{ rating() === null ? 'Not rated' : rating() + ' / 5' }}</span>

@@ -110,6 +110,7 @@ describe('PersonDetail', () => {
       evidences: [],
       body: 'did a thing',
       occurred_on: '2026-01-01',
+      value_rating: null,
       archived: false,
       created_at: '',
     };
@@ -137,6 +138,7 @@ describe('PersonDetail', () => {
       evidences: [],
       body: 'did a thing',
       occurred_on: '2026-01-01',
+      value_rating: null,
       archived: false,
       created_at: '',
     };

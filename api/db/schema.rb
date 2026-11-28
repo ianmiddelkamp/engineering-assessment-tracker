@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_173720) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_204000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -122,9 +122,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_173720) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "archived", default: false, null: false
+    t.integer "value_rating"
     t.index ["archived"], name: "index_notes_on_archived"
     t.index ["competency_id"], name: "index_notes_on_competency_id"
     t.index ["person_id"], name: "index_notes_on_person_id"
+    t.check_constraint "value_rating IS NULL OR value_rating >= 1 AND value_rating <= 5", name: "notes_value_rating_range"
   end
 
   create_table "people", force: :cascade do |t|
