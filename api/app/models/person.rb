@@ -1,0 +1,10 @@
+class Person < ApplicationRecord
+  belongs_to :current_level, class_name: "Level", inverse_of: :people
+  has_many :evidences, dependent: :destroy
+  has_many :notes, dependent: :destroy
+  has_many :note_suggestions, dependent: :destroy
+  has_many :assessments, dependent: :destroy
+  has_one_attached :avatar
+
+  validates :name, presence: true
+end
