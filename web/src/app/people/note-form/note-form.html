@@ -16,6 +16,14 @@
       </mat-select>
     </mat-form-field>
 
+    @if (selectedCompetency(); as competency) {
+      <app-rubric-level-range
+        [competency]="competency"
+        [currentLevelId]="person()?.current_level_id ?? 0"
+        [levelOrderById]="levelOrderById()"
+      />
+    }
+
     <mat-form-field appearance="outline">
       <mat-label>When did this happen?</mat-label>
       <input matInput [matDatepicker]="picker" formControlName="occurred_on" />

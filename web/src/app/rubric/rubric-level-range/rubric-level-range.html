@@ -1,0 +1,20 @@
+<div class="level-range">
+  @for (d of nearby(); track d.id) {
+    <div class="level-row" [class.current]="d.isCurrent">
+      <span class="level-name">{{ d.level_name }}</span>
+      <p>{{ d.behavior_text }}</p>
+    </div>
+  }
+</div>
+
+<mat-expansion-panel class="full-range-panel">
+  <mat-expansion-panel-header>
+    <mat-panel-title>Show full rubric range</mat-panel-title>
+  </mat-expansion-panel-header>
+  @for (d of all(); track d.id) {
+    <div class="level-row" [class.current]="d.isCurrent">
+      <span class="level-name">{{ d.level_name }}</span>
+      <p>{{ d.behavior_text }}</p>
+    </div>
+  }
+</mat-expansion-panel>

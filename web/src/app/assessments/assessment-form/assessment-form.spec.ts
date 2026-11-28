@@ -80,30 +80,11 @@ describe('AssessmentForm', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('nearbyDescriptors returns only the current level plus one either side, in order', () => {
+  it('competencyById finds a loaded competency by id', () => {
     createWith(assessment({ level_id: 3 }));
 
-    const nearby = component.nearbyDescriptors(COMPETENCY.id);
-
-    expect(nearby.map((d) => d.level_name)).toEqual(['SWE2', 'SWE3', 'SWE4']);
-    expect(nearby.find((d) => d.isCurrent)?.level_name).toBe('SWE3');
-  });
-
-  it('nearbyDescriptors clamps at the edge of the level range', () => {
-    createWith(assessment({ level_id: 1 }));
-
-    const nearby = component.nearbyDescriptors(COMPETENCY.id);
-
-    expect(nearby.map((d) => d.level_name)).toEqual(['SWE1', 'SWE2']);
-  });
-
-  it('allDescriptors returns every level in order with isCurrent flagged', () => {
-    createWith(assessment({ level_id: 3 }));
-
-    const all = component.allDescriptors(COMPETENCY.id);
-
-    expect(all.map((d) => d.level_name)).toEqual(['SWE1', 'SWE2', 'SWE3', 'SWE4', 'SWE5']);
-    expect(all.filter((d) => d.isCurrent).map((d) => d.level_name)).toEqual(['SWE3']);
+    expect(component.competencyById(COMPETENCY.id)?.name).toBe('Correctness');
+    expect(component.competencyById(999)).toBeUndefined();
   });
 
   it('title shows the person name for a non-self assessment', () => {

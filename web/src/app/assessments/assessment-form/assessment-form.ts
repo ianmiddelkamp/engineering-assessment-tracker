@@ -8,11 +8,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
-import { MatExpansionModule } from '@angular/material/expansion';
 import { debounceTime, Subject } from 'rxjs';
 import { Assessment, AssessmentRating, Rating, RATING_LABELS } from '../../models/assessment';
-import { Competency, RubricDescriptor } from '../../models/rubric';
+import { Competency } from '../../models/rubric';
 import { Note, Person } from '../../models/person';
+import { RubricLevelRange } from '../../rubric/rubric-level-range/rubric-level-range';
 import { AssessmentsService } from '../../services/assessments.service';
 import { NotesService } from '../../services/notes.service';
 import { PeopleService } from '../../services/people.service';
@@ -30,7 +30,7 @@ import { RubricService } from '../../services/rubric.service';
     MatIconModule,
     MatInputModule,
     MatRadioModule,
-    MatExpansionModule,
+    RubricLevelRange,
   ],
   templateUrl: './assessment-form.html',
   styleUrl: './assessment-form.scss',
@@ -88,34 +88,8 @@ export class AssessmentForm {
       .subscribe((levels) => this.levelOrderById.set(new Map(levels.map((l) => [l.id, l.display_order]))));
   }
 
-  /** Current level plus one level either side, for quick "am I over/underselling this" context. */
-  nearbyDescriptors(competencyId: number): (RubricDescriptor & { isCurrent: boolean })[] {
-    const assessment = this.assessment();
-    const competency = this.competencies().find((c) => c.id === competencyId);
-    const orderById = this.levelOrderById();
-    if (!assessment || !competency || !orderById.size) return [];
-
-    const currentOrder = orderById.get(assessment.level_id);
-    if (currentOrder === undefined) return [];
-
-    return competency.rubric_descriptors
-      .map((d) => ({ ...d, order: orderById.get(d.level_id) ?? 0 }))
-      .filter((d) => Math.abs(d.order - currentOrder) <= 1)
-      .sort((a, b) => a.order - b.order)
-      .map((d) => ({ ...d, isCurrent: d.level_id === assessment.level_id }));
-  }
-
-  /** Full rubric range for this competency, for when -1/+1 isn't enough context. */
-  allDescriptors(competencyId: number): (RubricDescriptor & { isCurrent: boolean })[] {
-    const assessment = this.assessment();
-    const competency = this.competencies().find((c) => c.id === competencyId);
-    const orderById = this.levelOrderById();
-    if (!assessment || !competency) return [];
-
-    return competency.rubric_descriptors
-      .map((d) => ({ ...d, order: orderById.get(d.level_id) ?? 0 }))
-      .sort((a, b) => a.order - b.order)
-      .map((d) => ({ ...d, isCurrent: d.level_id === assessment.level_id }));
+  competencyById(competencyId: number): Competency | undefined {
+    return this.competencies().find((c) => c.id === competencyId);
   }
 
   notesFor(competencyId: number): Note[] {

@@ -32,26 +32,13 @@
     <mat-card class="competency-card">
       <h2>{{ rating.competency_name }}</h2>
 
-      <div class="level-range">
-        @for (d of nearbyDescriptors(rating.competency_id); track d.id) {
-          <div class="level-row" [class.current]="d.isCurrent">
-            <span class="level-name">{{ d.level_name }}</span>
-            <p>{{ d.behavior_text }}</p>
-          </div>
-        }
-      </div>
-
-      <mat-expansion-panel class="full-range-panel">
-        <mat-expansion-panel-header>
-          <mat-panel-title>Show full rubric range</mat-panel-title>
-        </mat-expansion-panel-header>
-        @for (d of allDescriptors(rating.competency_id); track d.id) {
-          <div class="level-row" [class.current]="d.isCurrent">
-            <span class="level-name">{{ d.level_name }}</span>
-            <p>{{ d.behavior_text }}</p>
-          </div>
-        }
-      </mat-expansion-panel>
+      @if (competencyById(rating.competency_id); as competency) {
+        <app-rubric-level-range
+          [competency]="competency"
+          [currentLevelId]="a.level_id"
+          [levelOrderById]="levelOrderById()"
+        />
+      }
 
       @if (notesFor(rating.competency_id).length) {
         <div class="notes-hint">
