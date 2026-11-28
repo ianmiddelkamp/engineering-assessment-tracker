@@ -1,0 +1,19 @@
+<div class="evidence-item">
+  <mat-icon class="type-icon">{{ evidence().source_ref ? 'link' : 'notes' }}</mat-icon>
+
+  <div class="evidence-body">
+    @if (evidence().raw_content) {
+      <div class="evidence-text" [innerHTML]="evidence().raw_content | markdown"></div>
+    }
+    @if (evidence().source_ref) {
+      <a class="evidence-link" [href]="evidence().source_ref" target="_blank" rel="noopener">
+        {{ evidence().source_ref }}
+      </a>
+    }
+    <span class="evidence-date">{{ evidence().occurred_on | date: 'mediumDate' }}</span>
+  </div>
+
+  <button mat-icon-button (click)="onRemove()" matTooltip="Remove">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>

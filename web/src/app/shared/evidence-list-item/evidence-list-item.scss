@@ -1,0 +1,47 @@
+.evidence-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #f6f6f6;
+  border-radius: 8px;
+  padding: 8px 6px 8px 12px;
+}
+
+.type-icon {
+  margin-top: 2px;
+  color: var(--mat-sys-on-surface-variant, #888);
+  flex-shrink: 0;
+}
+
+.evidence-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.evidence-text {
+  font-size: 14px;
+
+  // Rendered via [innerHTML] from markdown, so these never get Angular's emulated
+  // encapsulation attribute - ::ng-deep is the only way to reach into them from here.
+  ::ng-deep p {
+    margin: 0 0 4px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.evidence-link {
+  font-size: 13px;
+  color: var(--mat-sys-primary, #6750a4);
+  word-break: break-all;
+}
+
+.evidence-date {
+  font-size: 11px;
+  color: var(--mat-sys-on-surface-variant, #999);
+}

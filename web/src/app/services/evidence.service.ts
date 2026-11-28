@@ -5,7 +5,7 @@ import { API_BASE_URL } from '../api-base-url';
 import { Evidence } from '../models/evidence';
 
 export interface EvidenceFormValue {
-  raw_content: string;
+  raw_content?: string | null;
   source_ref?: string | null;
 }
 

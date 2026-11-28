@@ -27,27 +27,16 @@ form {
 }
 
 .evidence-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-bottom: 12px;
+}
 
-  li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    background: #f6f6f6;
-    border-radius: 8px;
-    padding: 6px 6px 6px 12px;
-
-    a,
-    span {
-      flex: 1 1 auto;
-    }
-  }
+.form-error {
+  color: var(--mat-sys-error, #ba1a1a);
+  font-size: 13px;
+  margin: 4px 0;
 }
 
 .evidence-form {

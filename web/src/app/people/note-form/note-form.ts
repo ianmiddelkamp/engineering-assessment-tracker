@@ -1,6 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -15,6 +21,7 @@ import { Evidence } from '../../models/evidence';
 import { Competency } from '../../models/rubric';
 import { Note, Person } from '../../models/person';
 import { RubricLevelRange } from '../../rubric/rubric-level-range/rubric-level-range';
+import { EvidenceListItem } from '../../shared/evidence-list-item/evidence-list-item';
 import { EvidenceService } from '../../services/evidence.service';
 import { NotesService } from '../../services/notes.service';
 import { PeopleService } from '../../services/people.service';
@@ -34,12 +41,19 @@ import { RubricService } from '../../services/rubric.service';
     MatNativeDateModule,
     MatSelectModule,
     MatTooltipModule,
+    EvidenceListItem,
     RubricLevelRange,
   ],
   templateUrl: './note-form.html',
   styleUrl: './note-form.scss',
 })
 export class NoteForm {
+  /** At least one of text/link is required - either alone is a valid piece of evidence. */
+  private static requireTextOrLink(group: AbstractControl): ValidationErrors | null {
+    const { raw_content, source_ref } = group.value as { raw_content: string; source_ref: string };
+    return raw_content?.trim() || source_ref?.trim() ? null : { textOrLinkRequired: true };
+  }
+
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private notesService = inject(NotesService);
@@ -63,10 +77,13 @@ export class NoteForm {
     body: ['', Validators.required],
   });
 
-  evidenceForm = this.fb.nonNullable.group({
-    raw_content: ['', Validators.required],
-    source_ref: [''],
-  });
+  evidenceForm = this.fb.nonNullable.group(
+    {
+      raw_content: [''],
+      source_ref: [''],
+    },
+    { validators: NoteForm.requireTextOrLink },
+  );
 
   private selectedCompetencyId = toSignal(this.form.controls.competency_id.valueChanges, {
     initialValue: this.form.controls.competency_id.value,
@@ -126,7 +143,10 @@ export class NoteForm {
     if (this.evidenceForm.invalid || this.noteId === null) return;
     const value = this.evidenceForm.getRawValue();
     this.evidenceService
-      .addToNote(this.noteId, { raw_content: value.raw_content, source_ref: value.source_ref || null })
+      .addToNote(this.noteId, {
+        raw_content: value.raw_content.trim() || null,
+        source_ref: value.source_ref.trim() || null,
+      })
       .subscribe((evidence) => {
         this.evidences.set([...this.evidences(), evidence]);
         this.evidenceForm.reset({ raw_content: '', source_ref: '' });

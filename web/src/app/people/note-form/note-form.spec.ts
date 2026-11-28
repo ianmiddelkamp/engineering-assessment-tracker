@@ -80,6 +80,28 @@ describe('NoteForm', () => {
     expect(component.evidenceForm.value.raw_content).toBe('');
   });
 
+  it('addEvidence allows a link-only item with no text', () => {
+    create({ id: '1', noteId: '42' });
+    httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({ id: 42, occurred_on: '2026-03-10', body: 'x', evidences: [] });
+
+    component.evidenceForm.setValue({ raw_content: '', source_ref: 'https://example.com' });
+    expect(component.evidenceForm.valid).toBe(true);
+    component.addEvidence();
+
+    const req = httpMock.expectOne(`${API_BASE_URL}/notes/42/evidences`);
+    expect(req.request.body).toEqual({ evidence: { raw_content: null, source_ref: 'https://example.com' } });
+    req.flush({ id: 9, note_id: 42, source_type: 'link', source_ref: 'https://example.com', raw_content: null, occurred_on: '2026-03-10', created_at: '' });
+  });
+
+  it('evidenceForm is invalid when both text and link are blank', () => {
+    create({ id: '1', noteId: '42' });
+    httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({ id: 42, occurred_on: '2026-03-10', body: 'x', evidences: [] });
+
+    component.evidenceForm.setValue({ raw_content: '  ', source_ref: '' });
+
+    expect(component.evidenceForm.valid).toBe(false);
+  });
+
   it('removeEvidence deletes and drops it from the list', () => {
     create({ id: '1', noteId: '42' });
     httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({
