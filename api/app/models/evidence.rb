@@ -1,8 +1,8 @@
 class Evidence < ApplicationRecord
   # Known source types get a label/icon in the UI, but source_type isn't restricted to this list -
-  # the rubric itself names all sorts of places evidence comes from (Jira tickets, TD review docs,
-  # postmortems, SR&ED logs, ...) and locking the column down would just mean a migration every time
-  # a new one comes up. Free text, not an enum.
+  # evidence can come from all sorts of places (ticket systems, design review docs, postmortems,
+  # internal logs, ...) and locking the column down would just mean a migration every time a new
+  # one comes up. Free text, not an enum.
   KNOWN_SOURCE_TYPES = %w[manual slack_huddle github_pr].freeze
 
   belongs_to :person

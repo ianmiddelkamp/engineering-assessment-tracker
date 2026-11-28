@@ -112,6 +112,6 @@ knowledge_base/   Rubric YAML — sample_rubric.yml (committed) and rubric.local
   relationship.
 - **Archiving, not deleting.** Both notes and assessments use an archived flag rather than
   destructive deletes, so history stays available but doesn't clutter the active view.
-- **Evidence source types are free text**, not an enum — the rubric names all kinds of sources
-  (PRs, Jira tickets, postmortems, SR&ED logs, meeting transcripts, ...) and locking that down
-  would mean a migration every time a new one came up.
+- **Evidence source types are free text**, not an enum — evidence can come from all kinds of
+  sources (PRs, ticket systems, postmortems, meeting transcripts, internal logs, ...) and locking
+  that down would mean a migration every time a new one came up.
