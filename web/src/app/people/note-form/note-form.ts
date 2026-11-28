@@ -41,6 +41,9 @@ export class NoteForm {
   private fb = inject(FormBuilder);
 
   personId = Number(this.route.snapshot.paramMap.get('id'));
+  noteId = this.route.snapshot.paramMap.get('noteId') ? Number(this.route.snapshot.paramMap.get('noteId')) : null;
+  isEditing = this.noteId !== null;
+
   competencies = signal<Competency[]>([]);
   person = signal<Person | null>(null);
   levelOrderById = signal<Map<number, number>>(new Map());
@@ -65,17 +68,32 @@ export class NoteForm {
       .getLevels()
       .subscribe((levels) => this.levelOrderById.set(new Map(levels.map((l) => [l.id, l.display_order]))));
     this.peopleService.get(this.personId).subscribe((person) => this.person.set(person));
+
+    if (this.noteId !== null) {
+      this.notesService.get(this.noteId).subscribe((note) => {
+        this.form.patchValue({
+          competency_id: note.competency_id,
+          occurred_on: new Date(`${note.occurred_on}T00:00:00`),
+          body: note.body,
+        });
+      });
+    }
   }
 
   submit(): void {
     if (this.form.invalid) return;
     const value = this.form.getRawValue();
-    this.notesService
-      .create(this.personId, {
-        competency_id: value.competency_id,
-        body: value.body,
-        occurred_on: value.occurred_on.toISOString().slice(0, 10),
-      })
-      .subscribe(() => this.router.navigate(['/people', this.personId]));
+    const payload = {
+      competency_id: value.competency_id,
+      body: value.body,
+      occurred_on: value.occurred_on.toISOString().slice(0, 10),
+    };
+
+    const save$ =
+      this.noteId !== null
+        ? this.notesService.update(this.noteId, payload)
+        : this.notesService.create(this.personId, payload);
+
+    save$.subscribe(() => this.router.navigate(['/people', this.personId]));
   }
 }

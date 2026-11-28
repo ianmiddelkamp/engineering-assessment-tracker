@@ -9,6 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Assessment, AssessorKind } from '../../models/assessment';
 import { Note, Person } from '../../models/person';
 import { AssessmentsService } from '../../services/assessments.service';
@@ -27,6 +28,7 @@ import { PeopleService } from '../../services/people.service';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatTooltipModule,
   ],
   templateUrl: './person-detail.html',
   styleUrl: './person-detail.scss',
@@ -46,7 +48,8 @@ export class PersonDetail {
   notes = signal<Note[]>([]);
   assessments = signal<Assessment[]>([]);
   showNewAssessmentForm = signal(false);
-  showArchived = signal(false);
+  showArchivedAssessments = signal(false);
+  showArchivedNotes = signal(false);
 
   newAssessmentForm = this.fb.nonNullable.group({
     period: [String(new Date().getFullYear()), Validators.required],
@@ -64,15 +67,34 @@ export class PersonDetail {
 
   reload(): void {
     this.peopleService.get(this.personId).subscribe((person) => this.person.set(person));
-    this.notesService.listForPerson(this.personId).subscribe((notes) => this.notes.set(notes));
+    this.notesService
+      .listForPerson(this.personId, this.showArchivedNotes())
+      .subscribe((notes) => this.notes.set(notes));
     this.assessmentsService
-      .listForPerson(this.personId, this.showArchived())
+      .listForPerson(this.personId, this.showArchivedAssessments())
       .subscribe((assessments) => this.assessments.set(assessments));
   }
 
-  toggleShowArchived(): void {
-    this.showArchived.set(!this.showArchived());
+  toggleShowArchivedAssessments(): void {
+    this.showArchivedAssessments.set(!this.showArchivedAssessments());
     this.reload();
+  }
+
+  toggleShowArchivedNotes(): void {
+    this.showArchivedNotes.set(!this.showArchivedNotes());
+    this.reload();
+  }
+
+  editNote(note: Note): void {
+    this.router.navigate(['/people', this.personId, 'notes', note.id, 'edit']);
+  }
+
+  archiveNote(note: Note): void {
+    this.notesService.archive(note.id).subscribe(() => this.reload());
+  }
+
+  unarchiveNote(note: Note): void {
+    this.notesService.unarchive(note.id).subscribe(() => this.reload());
   }
 
   startAssessment(): void {

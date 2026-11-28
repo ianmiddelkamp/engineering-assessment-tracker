@@ -33,4 +33,33 @@ describe('NotesService', () => {
     expect(req.request.body).toEqual({ note: value });
     req.flush({});
   });
+
+  it('passes include_archived=true when requested', () => {
+    service.listForPerson(1, true).subscribe();
+    const req = httpMock.expectOne((r) => r.url === `${API_BASE_URL}/people/1/notes`);
+    expect(req.request.params.get('include_archived')).toBe('true');
+    req.flush([]);
+  });
+
+  it('update patches the given fields under a note param', () => {
+    service.update(5, { body: 'edited' }).subscribe();
+    const req = httpMock.expectOne(`${API_BASE_URL}/notes/5`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ note: { body: 'edited' } });
+    req.flush({});
+  });
+
+  it('archive sends archived: true', () => {
+    service.archive(5).subscribe();
+    const req = httpMock.expectOne(`${API_BASE_URL}/notes/5`);
+    expect(req.request.body).toEqual({ note: { archived: true } });
+    req.flush({});
+  });
+
+  it('unarchive sends archived: false', () => {
+    service.unarchive(5).subscribe();
+    const req = httpMock.expectOne(`${API_BASE_URL}/notes/5`);
+    expect(req.request.body).toEqual({ note: { archived: false } });
+    req.flush({});
+  });
 });

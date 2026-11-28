@@ -14,11 +14,28 @@ export interface NoteFormValue {
 export class NotesService {
   private http = inject(HttpClient);
 
-  listForPerson(personId: number): Observable<Note[]> {
-    return this.http.get<Note[]>(`${API_BASE_URL}/people/${personId}/notes`);
+  listForPerson(personId: number, includeArchived = false): Observable<Note[]> {
+    const params: Record<string, string> = includeArchived ? { include_archived: 'true' } : {};
+    return this.http.get<Note[]>(`${API_BASE_URL}/people/${personId}/notes`, { params });
+  }
+
+  get(id: number): Observable<Note> {
+    return this.http.get<Note>(`${API_BASE_URL}/notes/${id}`);
   }
 
   create(personId: number, value: NoteFormValue): Observable<Note> {
     return this.http.post<Note>(`${API_BASE_URL}/people/${personId}/notes`, { note: value });
+  }
+
+  update(id: number, value: Partial<NoteFormValue>): Observable<Note> {
+    return this.http.patch<Note>(`${API_BASE_URL}/notes/${id}`, { note: value });
+  }
+
+  archive(id: number): Observable<Note> {
+    return this.http.patch<Note>(`${API_BASE_URL}/notes/${id}`, { note: { archived: true } });
+  }
+
+  unarchive(id: number): Observable<Note> {
+    return this.http.patch<Note>(`${API_BASE_URL}/notes/${id}`, { note: { archived: false } });
   }
 }

@@ -17,5 +17,6 @@ export interface Note {
   evidence_id: number | null;
   body: string;
   occurred_on: string;
+  archived: boolean;
   created_at: string;
 }

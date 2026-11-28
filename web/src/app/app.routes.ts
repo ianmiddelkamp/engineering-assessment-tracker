@@ -9,5 +9,6 @@ export const routes: Routes = [
   { path: 'people', component: PeopleList },
   { path: 'people/:id', component: PersonDetail },
   { path: 'people/:id/notes/new', component: NoteForm },
+  { path: 'people/:id/notes/:noteId/edit', component: NoteForm },
   { path: 'assessments/:id', component: AssessmentForm },
 ];
