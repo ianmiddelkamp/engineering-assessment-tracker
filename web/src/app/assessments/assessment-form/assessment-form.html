@@ -87,6 +87,7 @@
     </mat-card>
   }
 
+  @if (a.assessor_kind === 'self') {
   <mat-card class="competency-card">
     <h2>Looking ahead (optional)</h2>
     <mat-form-field appearance="outline" class="full-width">
@@ -110,6 +111,7 @@
       ></textarea>
     </mat-form-field>
   </mat-card>
+  }
 
   <a mat-button [routerLink]="['/people', a.person_id]">← Back to person</a>
 }

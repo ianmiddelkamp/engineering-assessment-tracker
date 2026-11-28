@@ -12,7 +12,7 @@ class AssessmentExporter
 
   def to_markdown
     lines = []
-    lines << "# #{@assessment.person.name} — #{@assessment.assessor_kind.capitalize} Assessment (#{@assessment.period})"
+    lines << "# #{title} (#{@assessment.period})"
     lines << ""
     lines << "Level: #{@assessment.level.name}  "
     lines << "Status: #{@assessment.status}  "
@@ -35,5 +35,11 @@ class AssessmentExporter
     end
 
     lines.join("\n")
+  end
+
+  private
+
+  def title
+    @assessment.assessor_kind == "self" ? "#{@assessment.person.name} — Self Assessment" : "Assessment of #{@assessment.person.name}"
   end
 end
