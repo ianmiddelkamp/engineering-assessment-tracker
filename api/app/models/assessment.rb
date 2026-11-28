@@ -1,6 +1,6 @@
 class Assessment < ApplicationRecord
   ASSESSOR_KINDS = %w[self manager].freeze
-  STATUSES = %w[draft final].freeze
+  STATUSES = %w[draft final archived].freeze
 
   belongs_to :person
   belongs_to :level
@@ -12,4 +12,10 @@ class Assessment < ApplicationRecord
   validates :assessor_kind, uniqueness: { scope: [ :person_id, :period ] }
 
   scope :final, -> { where(status: "final") }
+  scope :archived, -> { where(status: "archived") }
+  scope :not_archived, -> { where.not(status: "archived") }
+
+  def archive!
+    update!(status: "archived")
+  end
 end

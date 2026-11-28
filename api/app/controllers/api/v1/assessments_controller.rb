@@ -3,6 +3,7 @@ class Api::V1::AssessmentsController < Api::V1::BaseController
 
   def index
     assessments = Person.find(params[:person_id]).assessments.order(period: :desc, created_at: :desc)
+    assessments = assessments.not_archived unless ActiveModel::Type::Boolean.new.cast(params[:include_archived])
     render json: assessments.map { |a| assessment_json(a) }
   end
 
