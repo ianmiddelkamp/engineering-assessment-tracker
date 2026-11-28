@@ -16,9 +16,9 @@ reviewing notes instead of reconstructing memory from scratch.
 
 - **People** — anyone you track, including yourself (flagged `is_self`). Each person has a
   current rubric level (SWE1–SWE5, SEC2).
-- **Rubric** — 9 competencies × 6 levels, parsed from `knowledge_base/Rubric/Rubric.html` into the
-  database by a seed task. Each competency/level pair has behavioral descriptor text, plus
-  "could improve" / "does well" examples.
+- **Rubric** — competencies × levels, loaded from a YAML file into the database by a seed task.
+  Each competency/level pair has behavioral descriptor text, plus "could improve" / "does well"
+  examples. Your real rubric is proprietary, so it isn't committed — see "Rubric content" below.
 - **Notes** — a dated, competency-tagged observation about a person. This is the thing you add in
   the moment, not at year-end.
 - **Evidence** — the receipts behind a note: text (markdown supported), a link, or both. A note
@@ -47,10 +47,23 @@ First time setup (migrate the database and seed the rubric):
 docker compose exec api bin/rails db:create db:migrate db:seed
 ```
 
-`db:seed` parses `knowledge_base/Rubric/Rubric.html` into competencies/levels/descriptors/examples
-and creates a `Person` record flagged `is_self` for your own self-assessments. Re-running the
-rubric parser (`bin/rails rubric:seed`) is safe — it's idempotent, so it's fine to rerun after
-editing the rubric sheet.
+`db:seed` loads competencies/levels/descriptors/examples from a rubric YAML file (see "Rubric
+content" below) and creates a `Person` record flagged `is_self` for your own self-assessments.
+Re-running the rubric loader (`bin/rails rubric:seed`) is safe — it's idempotent, so it's fine to
+rerun after editing the rubric.
+
+### Rubric content
+
+`RubricSeeder` loads from, in order of preference:
+
+1. `knowledge_base/Rubric/rubric.local.yml` — your real rubric. **Gitignored** — this is
+   proprietary internal content (specific product/process examples that would identify an
+   employer), so it never gets committed. To seed your real rubric, put it at this path
+   (`rubric_version`, `levels: [{name, display_order}]`, `competencies: [{name, description,
+   display_order, examples: {could_improve, does_well}, descriptors: {LEVEL_NAME => text}}]`) and
+   run `bin/rails rubric:seed`.
+2. `knowledge_base/Rubric/sample_rubric.yml` — a small generic placeholder, committed to the repo,
+   used when no local rubric is present. This is what a fresh clone seeds from.
 
 ## Running tests
 
@@ -73,7 +86,7 @@ api/              Rails API
   app/models/          Competency, Level, RubricDescriptor, RubricExample, Person, Evidence,
                         Note, Assessment, AssessmentRating, NoteSuggestion
   app/controllers/api/v1/   JSON API, namespaced under /api/v1
-  app/services/         RubricSeeder (parses the rubric sheet), AssessmentExporter (markdown export)
+  app/services/         RubricSeeder (loads the rubric YAML), AssessmentExporter (markdown export)
   app/serializers/       Small shared JSON shaping (EvidenceSerializer)
 
 web/              Angular app
@@ -85,7 +98,8 @@ web/              Angular app
   src/app/shared/            Confirmation dialog, markdown rendering, evidence list item
   src/app/services/          One HTTP service per API resource
 
-knowledge_base/   Source rubric (Rubric.html) — the single source of truth the seed task parses
+knowledge_base/   Rubric YAML — sample_rubric.yml (committed) and rubric.local.yml (gitignored,
+                  your real one). See "Rubric content" above.
 ```
 
 ## Notable design decisions

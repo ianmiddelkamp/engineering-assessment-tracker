@@ -1,0 +1,40 @@
+# Generic placeholder rubric, committed to the repo so a fresh clone can seed and run the app
+# end-to-end. Your real rubric (knowledge_base/Rubric/rubric.local.yml) is gitignored and takes
+# priority when present - see README.md.
+rubric_version: 1
+levels:
+  - name: L1
+    display_order: 1
+  - name: L2
+    display_order: 2
+  - name: L3
+    display_order: 3
+  - name: L4
+    display_order: 4
+  - name: L5
+    display_order: 5
+competencies:
+  - name: Correctness
+    description: Delivers a solution that's fully understood, vetted against edge cases, and right when it ships.
+    display_order: 1
+    examples:
+      could_improve: A few edge cases weren't handled or tested before shipping, and were caught late by QA.
+      does_well: Caught a subtle calculation bug before it shipped and added a test for it, preventing a production incident.
+    descriptors:
+      L1: Catches edge cases with direction on what to check, still misses unknowns that aren't spelled out.
+      L2: Independently finds common edge cases on well-scoped tickets before shipping.
+      L3: Digs into the "why" and maps dependencies before committing to an approach; catches most unknowns before they become blockers.
+      L4: Proactively surfaces unknowns that would affect the whole team, not just their own ticket.
+      L5: Others route their hardest unknowns through this person before committing to an approach.
+  - name: Communication
+    description: Communicates in a way that creates real alignment, not just clear information.
+    display_order: 2
+    examples:
+      could_improve: Shared a status update that was technically accurate but left stakeholders unsure what to do next.
+      does_well: Flagged a scope risk early enough that the team could adjust the plan before it became a problem.
+    descriptors:
+      L1: Shares updates when asked, and answers direct questions clearly.
+      L2: Proactively shares relevant updates without being asked.
+      L3: Tailors communication to the audience and confirms understanding landed on both sides.
+      L4: Shapes how a whole team or project communicates, not just their own updates.
+      L5: Others look to this person's communication style as the standard to follow.

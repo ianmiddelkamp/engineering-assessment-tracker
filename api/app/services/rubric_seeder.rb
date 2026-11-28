@@ -1,93 +1,74 @@
-# Parses knowledge_base/Rubric/Rubric.html (a Google Sheets export: Competency, Description,
-# Examples, SWE1-SWE5, SEC2 columns) and upserts competencies, levels, rubric_descriptors and
-# rubric_examples. Rerunnable: safe to call again after the rubric sheet changes.
+# Loads a rubric YAML file (shape: rubric_version, levels: [{name, display_order}],
+# competencies: [{name, description, display_order, examples: {could_improve, does_well},
+# descriptors: {LEVEL_NAME => text}}]) and upserts competencies, levels, rubric_descriptors and
+# rubric_examples. Rerunnable: safe to call again after the rubric changes.
+#
+# Prefers knowledge_base/Rubric/rubric.local.yml (gitignored - the real, non-public rubric) and
+# falls back to the generic sample_rubric.yml committed to the repo, so a fresh clone still has
+# something to seed from.
 class RubricSeeder
-  LEVEL_COLUMNS = %w[SWE1 SWE2 SWE3 SWE4 SWE5 SEC2].freeze
-  RUBRIC_VERSION = 1
-
-  def initialize(html_path: default_html_path)
-    @html_path = html_path
+  def initialize(yaml_path: default_yaml_path)
+    @yaml_path = yaml_path
   end
 
   def call
-    doc = Nokogiri::HTML(File.read(@html_path))
-    rows = doc.css("table tbody tr")
-    header_cells = cell_texts(rows[0])
-    raise "Unexpected rubric header: #{header_cells.inspect}" unless header_cells.first(3) == [ "Competency", "Description", "Examples" ]
+    data = YAML.load_file(@yaml_path)
+    rubric_version = data["rubric_version"] || 1
+    levels_by_name = seed_levels(data.fetch("levels"))
 
-    levels_by_name = seed_levels
-    data_rows = rows[1..].map { |row| cell_texts(row) }.select { |cells| cells[0].present? }
-
-    data_rows.each_with_index do |cells, index|
-      competency = seed_competency(cells, index)
-      seed_examples(competency, cells[2])
-      seed_descriptors(competency, cells, levels_by_name)
+    data.fetch("competencies").each_with_index do |competency_data, index|
+      competency = seed_competency(competency_data, index)
+      seed_examples(competency, competency_data["examples"] || {})
+      seed_descriptors(competency, competency_data["descriptors"] || {}, levels_by_name, rubric_version)
     end
   end
 
   private
 
-  def default_html_path
-    docker_path = "/knowledge_base/Rubric/Rubric.html"
-    return docker_path if File.exist?(docker_path)
-
-    Rails.root.join("..", "knowledge_base", "Rubric", "Rubric.html")
+  def default_yaml_path
+    [
+      "/knowledge_base/Rubric/rubric.local.yml",
+      Rails.root.join("..", "knowledge_base", "Rubric", "rubric.local.yml").to_s,
+      "/knowledge_base/Rubric/sample_rubric.yml",
+      Rails.root.join("..", "knowledge_base", "Rubric", "sample_rubric.yml").to_s
+    ].find { |path| File.exist?(path) }
   end
 
-  def cell_texts(row)
-    row.css("td").map do |td|
-      td.children.each { |n| n.replace("\n") if n.name == "br" }
-      td.text.strip
-    end
-  end
-
-  def seed_levels
-    LEVEL_COLUMNS.each_with_index.to_h do |name, index|
-      level = Level.find_or_initialize_by(name: name)
-      level.display_order = index + 1
+  def seed_levels(levels_data)
+    levels_data.each_with_object({}) do |level_data, by_name|
+      level = Level.find_or_initialize_by(name: level_data.fetch("name"))
+      level.display_order = level_data.fetch("display_order")
       level.save!
-      [ name, level ]
+      by_name[level.name] = level
     end
   end
 
-  def seed_competency(cells, index)
-    name, description, = cells
-    competency = Competency.find_or_initialize_by(name: name)
-    competency.description = description
-    competency.display_order = index + 1
+  def seed_competency(competency_data, index)
+    competency = Competency.find_or_initialize_by(name: competency_data.fetch("name"))
+    competency.description = competency_data.fetch("description")
+    competency.display_order = competency_data["display_order"] || index + 1
     competency.save!
     competency
   end
 
-  def seed_examples(competency, examples_text)
-    could_improve, does_well = split_examples(examples_text)
-    upsert_example(competency, "could_improve", could_improve)
-    upsert_example(competency, "does_well", does_well)
+  def seed_examples(competency, examples_data)
+    %w[could_improve does_well].each do |kind|
+      body = examples_data[kind]
+      next if body.blank?
+
+      example = competency.rubric_examples.find_or_initialize_by(kind: kind)
+      example.body = body
+      example.save!
+    end
   end
 
-  def split_examples(text)
-    could_improve = text[/Could Improve:\s*(.*?)(?:\nDoes Well:|\z)/m, 1]
-    does_well = text[/Does Well:\s*(.*)/m, 1]
-    [ could_improve&.strip, does_well&.strip ]
-  end
-
-  def upsert_example(competency, kind, body)
-    return if body.blank?
-
-    example = competency.rubric_examples.find_or_initialize_by(kind: kind)
-    example.body = body
-    example.save!
-  end
-
-  def seed_descriptors(competency, cells, levels_by_name)
-    header_offset = 3 # Competency, Description, Examples
-    LEVEL_COLUMNS.each_with_index do |level_name, i|
-      behavior_text = cells[header_offset + i]
+  def seed_descriptors(competency, descriptors_data, levels_by_name, rubric_version)
+    descriptors_data.each do |level_name, behavior_text|
       next if behavior_text.blank?
 
       level = levels_by_name.fetch(level_name)
       descriptor = RubricDescriptor.find_or_initialize_by(
-        competency: competency, level: level, rubric_version: RUBRIC_VERSION
+        competency: competency, level: level, rubric_version: rubric_version
       )
       descriptor.behavior_text = behavior_text
       descriptor.save!

@@ -1,0 +1,19 @@
+rubric_version: 1
+levels:
+  - name: SWE1
+    display_order: 1
+  - name: SWE2
+    display_order: 2
+  - name: SWE3
+    display_order: 3
+competencies:
+  - name: Correctness
+    description: Delivers a solution that's right when it ships.
+    display_order: 1
+    examples:
+      could_improve: Missed an edge case once.
+      does_well: Caught a bug before it shipped.
+    descriptors:
+      SWE1: Level 1 text
+      SWE2: Level 2 text
+      SWE3: Level 3 text
