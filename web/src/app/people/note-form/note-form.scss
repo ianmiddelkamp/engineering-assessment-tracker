@@ -17,3 +17,39 @@ form {
 .full-width {
   width: 100%;
 }
+
+.evidence-card {
+  margin-top: 16px;
+
+  h2 {
+    margin: 0 0 4px;
+  }
+}
+
+.evidence-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f6f6f6;
+    border-radius: 8px;
+    padding: 6px 6px 6px 12px;
+
+    a,
+    span {
+      flex: 1 1 auto;
+    }
+  }
+}
+
+.evidence-form {
+  margin-top: 8px;
+}

@@ -41,3 +41,47 @@
     </button>
   </form>
 </mat-card>
+
+@if (isEditing) {
+  <mat-card class="evidence-card">
+    <h2>Evidence</h2>
+    <p class="hint">
+      Anything backing this up — a quote, a Slack snippet, a link to the PR or doc. Add as many as
+      you like.
+    </p>
+
+    @if (evidences().length) {
+      <ul class="evidence-list">
+        @for (evidence of evidences(); track evidence.id) {
+          <li>
+            @if (evidence.source_ref) {
+              <a [href]="evidence.source_ref" target="_blank" rel="noopener">{{ evidence.raw_content }}</a>
+            } @else {
+              <span>{{ evidence.raw_content }}</span>
+            }
+            <button mat-icon-button (click)="removeEvidence(evidence)" matTooltip="Remove">
+              <mat-icon>close</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    <form [formGroup]="evidenceForm" (ngSubmit)="addEvidence()" class="evidence-form">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Evidence text</mat-label>
+        <textarea matInput rows="2" formControlName="raw_content"></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Link (optional)</mat-label>
+        <input matInput formControlName="source_ref" placeholder="https://..." />
+      </mat-form-field>
+      <button mat-stroked-button type="submit" [disabled]="evidenceForm.invalid">
+        <mat-icon>add</mat-icon>
+        Add evidence
+      </button>
+    </form>
+  </mat-card>
+
+  <a mat-button [routerLink]="['/people', personId]">← Back to person</a>
+}

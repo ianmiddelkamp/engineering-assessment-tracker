@@ -1,0 +1,98 @@
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { NoteForm } from './note-form';
+import { API_BASE_URL } from '../../api-base-url';
+
+describe('NoteForm', () => {
+  let component: NoteForm;
+  let httpMock: HttpTestingController;
+  let router: Router;
+
+  function create(params: Record<string, string>) {
+    TestBed.configureTestingModule({
+      imports: [NoteForm],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(params) } } },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(NoteForm);
+    component = fixture.componentInstance;
+    httpMock = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
+
+    httpMock.expectOne(`${API_BASE_URL}/competencies`).flush([]);
+    httpMock.expectOne(`${API_BASE_URL}/levels`).flush([]);
+    httpMock.expectOne(`${API_BASE_URL}/people/1`).flush({ id: 1, name: 'Jane', current_level_id: 2 });
+  }
+
+  afterEach(() => httpMock.verify());
+
+  it('create mode navigates into the new note\'s edit page, not back to the person', () => {
+    create({ id: '1' });
+    component.form.setValue({ competency_id: null, occurred_on: new Date('2026-03-10'), body: 'did a thing' });
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    component.submit();
+
+    httpMock.expectOne(`${API_BASE_URL}/people/1/notes`).flush({ id: 42 });
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/people', 1, 'notes', 42, 'edit']);
+  });
+
+  it('edit mode loads the note and its evidences, then navigates back to the person on save', () => {
+    create({ id: '1', noteId: '42' });
+    httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({
+      id: 42,
+      competency_id: null,
+      occurred_on: '2026-03-10',
+      body: 'did a thing',
+      evidences: [{ id: 1, note_id: 42, source_type: 'manual', source_ref: null, raw_content: 'did a thing', occurred_on: '2026-03-10', created_at: '' }],
+    });
+
+    expect(component.evidences().length).toBe(1);
+
+    const navigateSpy = vi.spyOn(router, 'navigate');
+    component.submit();
+
+    httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({});
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/people', 1]);
+  });
+
+  it('addEvidence appends the created item and resets the form', () => {
+    create({ id: '1', noteId: '42' });
+    httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({ id: 42, occurred_on: '2026-03-10', body: 'x', evidences: [] });
+
+    component.evidenceForm.setValue({ raw_content: 'They said this', source_ref: '' });
+    component.addEvidence();
+
+    httpMock
+      .expectOne(`${API_BASE_URL}/notes/42/evidences`)
+      .flush({ id: 9, note_id: 42, source_type: 'text', source_ref: null, raw_content: 'They said this', occurred_on: '2026-03-10', created_at: '' });
+
+    expect(component.evidences().map((e) => e.id)).toEqual([9]);
+    expect(component.evidenceForm.value.raw_content).toBe('');
+  });
+
+  it('removeEvidence deletes and drops it from the list', () => {
+    create({ id: '1', noteId: '42' });
+    httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({
+      id: 42,
+      occurred_on: '2026-03-10',
+      body: 'x',
+      evidences: [{ id: 9, note_id: 42, source_type: 'text', source_ref: null, raw_content: 'y', occurred_on: '2026-03-10', created_at: '' }],
+    });
+
+    component.removeEvidence(component.evidences()[0]);
+
+    httpMock.expectOne(`${API_BASE_URL}/evidences/9`).flush({});
+
+    expect(component.evidences()).toEqual([]);
+  });
+});

@@ -1,17 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Evidence } from '../../models/evidence';
 import { Competency } from '../../models/rubric';
-import { Person } from '../../models/person';
+import { Note, Person } from '../../models/person';
 import { RubricLevelRange } from '../../rubric/rubric-level-range/rubric-level-range';
+import { EvidenceService } from '../../services/evidence.service';
 import { NotesService } from '../../services/notes.service';
 import { PeopleService } from '../../services/people.service';
 import { RubricService } from '../../services/rubric.service';
@@ -20,13 +24,16 @@ import { RubricService } from '../../services/rubric.service';
   selector: 'app-note-form',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatButtonModule,
     MatCardModule,
     MatDatepickerModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatNativeDateModule,
     MatSelectModule,
+    MatTooltipModule,
     RubricLevelRange,
   ],
   templateUrl: './note-form.html',
@@ -36,6 +43,7 @@ export class NoteForm {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private notesService = inject(NotesService);
+  private evidenceService = inject(EvidenceService);
   private rubricService = inject(RubricService);
   private peopleService = inject(PeopleService);
   private fb = inject(FormBuilder);
@@ -47,11 +55,17 @@ export class NoteForm {
   competencies = signal<Competency[]>([]);
   person = signal<Person | null>(null);
   levelOrderById = signal<Map<number, number>>(new Map());
+  evidences = signal<Evidence[]>([]);
 
   form = this.fb.nonNullable.group({
     competency_id: [null as number | null],
     occurred_on: [new Date(), Validators.required],
     body: ['', Validators.required],
+  });
+
+  evidenceForm = this.fb.nonNullable.group({
+    raw_content: ['', Validators.required],
+    source_ref: [''],
   });
 
   private selectedCompetencyId = toSignal(this.form.controls.competency_id.valueChanges, {
@@ -70,14 +84,19 @@ export class NoteForm {
     this.peopleService.get(this.personId).subscribe((person) => this.person.set(person));
 
     if (this.noteId !== null) {
-      this.notesService.get(this.noteId).subscribe((note) => {
-        this.form.patchValue({
-          competency_id: note.competency_id,
-          occurred_on: new Date(`${note.occurred_on}T00:00:00`),
-          body: note.body,
-        });
-      });
+      this.loadNote(this.noteId);
     }
+  }
+
+  private loadNote(noteId: number): void {
+    this.notesService.get(noteId).subscribe((note: Note) => {
+      this.form.patchValue({
+        competency_id: note.competency_id,
+        occurred_on: new Date(`${note.occurred_on}T00:00:00`),
+        body: note.body,
+      });
+      this.evidences.set(note.evidences);
+    });
   }
 
   submit(): void {
@@ -89,11 +108,34 @@ export class NoteForm {
       occurred_on: value.occurred_on.toISOString().slice(0, 10),
     };
 
-    const save$ =
-      this.noteId !== null
-        ? this.notesService.update(this.noteId, payload)
-        : this.notesService.create(this.personId, payload);
+    if (this.noteId !== null) {
+      this.notesService.update(this.noteId, payload).subscribe(() => {
+        this.router.navigate(['/people', this.personId]);
+      });
+      return;
+    }
 
-    save$.subscribe(() => this.router.navigate(['/people', this.personId]));
+    this.notesService.create(this.personId, payload).subscribe((note) => {
+      // Evidence items need a note to attach to, so a brand-new note lands straight in its own
+      // edit page instead of back on the person - that's where "add evidence" actually works.
+      this.router.navigate(['/people', this.personId, 'notes', note.id, 'edit']);
+    });
+  }
+
+  addEvidence(): void {
+    if (this.evidenceForm.invalid || this.noteId === null) return;
+    const value = this.evidenceForm.getRawValue();
+    this.evidenceService
+      .addToNote(this.noteId, { raw_content: value.raw_content, source_ref: value.source_ref || null })
+      .subscribe((evidence) => {
+        this.evidences.set([...this.evidences(), evidence]);
+        this.evidenceForm.reset({ raw_content: '', source_ref: '' });
+      });
+  }
+
+  removeEvidence(evidence: Evidence): void {
+    this.evidenceService.delete(evidence.id).subscribe(() => {
+      this.evidences.set(this.evidences().filter((e) => e.id !== evidence.id));
+    });
   }
 }

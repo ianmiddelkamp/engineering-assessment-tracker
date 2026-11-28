@@ -1,3 +1,5 @@
+import { Evidence } from './evidence';
+
 export interface Person {
   id: number;
   name: string;
@@ -15,9 +17,9 @@ export interface Note {
   person_name: string;
   competency_id: number | null;
   competency_name: string | null;
-  evidence_id: number | null;
   body: string;
   occurred_on: string;
   archived: boolean;
   created_at: string;
+  evidences: Evidence[];
 }

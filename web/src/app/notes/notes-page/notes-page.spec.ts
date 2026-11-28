@@ -15,7 +15,7 @@ function note(overrides: Partial<Note> = {}): Note {
     person_name: 'Jane',
     competency_id: null,
     competency_name: null,
-    evidence_id: null,
+    evidences: [],
     body: 'did a thing',
     occurred_on: '2026-01-01',
     archived: false,
