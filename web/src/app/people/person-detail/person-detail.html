@@ -1,0 +1,81 @@
+@if (person(); as p) {
+  <div class="header">
+    <div>
+      <h1>{{ p.name }} @if (p.is_self) { <span class="self-badge">you</span> }</h1>
+      <p class="subtitle">{{ p.current_level_name }} @if (p.title) { · {{ p.title }} }</p>
+    </div>
+    <div class="actions">
+      <a mat-stroked-button [routerLink]="['/people', personId, 'notes', 'new']">
+        <mat-icon>note_add</mat-icon>
+        Add note
+      </a>
+      <button mat-raised-button color="primary" (click)="showNewAssessmentForm.set(!showNewAssessmentForm())">
+        <mat-icon>assignment</mat-icon>
+        Start assessment
+      </button>
+    </div>
+  </div>
+
+  @if (showNewAssessmentForm()) {
+    <mat-card class="new-assessment-card">
+      <form [formGroup]="newAssessmentForm" (ngSubmit)="startAssessment()">
+        <mat-form-field appearance="outline">
+          <mat-label>Assessor</mat-label>
+          <mat-select formControlName="assessor_kind">
+            <mat-option value="self">Self</mat-option>
+            <mat-option value="manager">Manager</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Period</mat-label>
+          <input matInput formControlName="period" />
+        </mat-form-field>
+        <button mat-raised-button color="primary" type="submit" [disabled]="newAssessmentForm.invalid">
+          Start
+        </button>
+      </form>
+    </mat-card>
+  }
+
+  <div class="assessments-header">
+    <h2>Assessments</h2>
+    <button mat-button (click)="toggleShowArchived()">
+      {{ showArchived() ? 'Hide archived' : 'Show archived' }}
+    </button>
+  </div>
+  @if (assessments().length) {
+    <div class="assessment-chips">
+      @for (assessment of assessments(); track assessment.id) {
+        <mat-card class="assessment-card" (click)="openAssessment(assessment)">
+          <strong>{{ assessment.period }} — {{ assessment.assessor_kind }}</strong>
+          <span
+            class="status-chip"
+            [class.final]="assessment.status === 'final'"
+            [class.archived]="assessment.status === 'archived'"
+          >
+            {{ assessment.status }}
+          </span>
+        </mat-card>
+      }
+    </div>
+  } @else {
+    <p class="empty">No assessments yet.</p>
+  }
+
+  <h2>Notes</h2>
+  @if (notes().length) {
+    <div class="notes">
+      @for (note of notes(); track note.id) {
+        <mat-card class="note-card">
+          <div class="note-header">
+            <span class="competency-chip">{{ note.competency_name || 'General' }}</span>
+            <span class="note-date">{{ note.occurred_on }}</span>
+          </div>
+          <p>{{ note.body }}</p>
+        </mat-card>
+      }
+    </div>
+  } @else {
+    <p class="empty">No notes captured yet — jot things down as they happen so year-end isn't a guessing game.</p>
+  }
+}

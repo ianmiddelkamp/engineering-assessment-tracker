@@ -1,0 +1,115 @@
+@if (assessment(); as a) {
+  <div class="header">
+    <div>
+      <h1>{{ a.assessor_kind | titlecase }} Assessment — {{ a.period }}</h1>
+      <p class="subtitle">Rating against {{ a.level_name }}</p>
+    </div>
+    <div class="actions">
+      <a mat-stroked-button [href]="exportUrl()" target="_blank">
+        <mat-icon>download</mat-icon>
+        Export
+      </a>
+      @if (isArchived()) {
+        <span class="final-chip archived-chip">Archived</span>
+      } @else {
+        @if (!isFinal()) {
+          <button mat-raised-button color="primary" (click)="finalize()">
+            <mat-icon>check_circle</mat-icon>
+            Mark final
+          </button>
+        } @else {
+          <span class="final-chip">Final</span>
+        }
+        <button mat-stroked-button (click)="archive()">
+          <mat-icon>archive</mat-icon>
+          Archive
+        </button>
+      }
+    </div>
+  </div>
+
+  @for (rating of a.ratings; track rating.id) {
+    <mat-card class="competency-card">
+      <h2>{{ rating.competency_name }}</h2>
+
+      <div class="level-range">
+        @for (d of nearbyDescriptors(rating.competency_id); track d.id) {
+          <div class="level-row" [class.current]="d.isCurrent">
+            <span class="level-name">{{ d.level_name }}</span>
+            <p>{{ d.behavior_text }}</p>
+          </div>
+        }
+      </div>
+
+      <mat-expansion-panel class="full-range-panel">
+        <mat-expansion-panel-header>
+          <mat-panel-title>Show full rubric range</mat-panel-title>
+        </mat-expansion-panel-header>
+        @for (d of allDescriptors(rating.competency_id); track d.id) {
+          <div class="level-row" [class.current]="d.isCurrent">
+            <span class="level-name">{{ d.level_name }}</span>
+            <p>{{ d.behavior_text }}</p>
+          </div>
+        }
+      </mat-expansion-panel>
+
+      @if (notesFor(rating.competency_id).length) {
+        <div class="notes-hint">
+          <strong>Notes on record:</strong>
+          <ul>
+            @for (note of notesFor(rating.competency_id); track note.id) {
+              <li>{{ note.occurred_on }} — {{ note.body }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <mat-radio-group
+        [ngModel]="rating.rating"
+        (ngModelChange)="setRating(rating, $event)"
+        [disabled]="isReadOnly()"
+      >
+        @for (option of ratingOptions; track option) {
+          <mat-radio-button [value]="option">{{ ratingLabels[option] }}</mat-radio-button>
+        }
+      </mat-radio-group>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Example (situation, what you did, what happened)</mat-label>
+        <textarea
+          matInput
+          rows="3"
+          [(ngModel)]="rating.justification"
+          (ngModelChange)="onJustificationChange(rating)"
+          [disabled]="isReadOnly()"
+        ></textarea>
+      </mat-form-field>
+    </mat-card>
+  }
+
+  <mat-card class="competency-card">
+    <h2>Looking ahead (optional)</h2>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>What you're working toward</mat-label>
+      <textarea
+        matInput
+        rows="2"
+        [(ngModel)]="a.working_toward"
+        (ngModelChange)="saveLookingAhead()"
+        [disabled]="isReadOnly()"
+      ></textarea>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Where you need support</mat-label>
+      <textarea
+        matInput
+        rows="2"
+        [(ngModel)]="a.need_support"
+        (ngModelChange)="saveLookingAhead()"
+        [disabled]="isReadOnly()"
+      ></textarea>
+    </mat-form-field>
+  </mat-card>
+
+  <a mat-button [routerLink]="['/people', a.person_id]">← Back to person</a>
+}

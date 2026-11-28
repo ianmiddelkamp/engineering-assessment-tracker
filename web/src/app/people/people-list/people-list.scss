@@ -1,0 +1,34 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.add-card {
+  margin-bottom: 24px;
+  padding: 16px;
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+  }
+}
+
+.person-row {
+  cursor: pointer;
+}
+
+.self-badge {
+  margin-left: 8px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--mat-sys-primary-container, #e0e0e0);
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant, #666);
+}

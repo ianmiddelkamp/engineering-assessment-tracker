@@ -1,0 +1,21 @@
+export interface Person {
+  id: number;
+  name: string;
+  is_self: boolean;
+  current_level_id: number;
+  current_level_name: string;
+  title: string | null;
+  active: boolean;
+  avatar_url: string | null;
+}
+
+export interface Note {
+  id: number;
+  person_id: number;
+  competency_id: number | null;
+  competency_name: string | null;
+  evidence_id: number | null;
+  body: string;
+  occurred_on: string;
+  created_at: string;
+}

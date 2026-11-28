@@ -1,0 +1,19 @@
+.hint {
+  color: var(--mat-sys-on-surface-variant, #666);
+  max-width: 560px;
+}
+
+mat-card {
+  padding: 16px;
+  max-width: 560px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.full-width {
+  width: 100%;
+}

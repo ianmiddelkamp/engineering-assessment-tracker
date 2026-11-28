@@ -1,0 +1,35 @@
+<h1>Add a note</h1>
+<p class="hint">
+  Capture what happened while it's fresh — this is what you'll draw on at review time instead of
+  trying to remember.
+</p>
+
+<mat-card>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Competency (optional)</mat-label>
+      <mat-select formControlName="competency_id">
+        <mat-option [value]="null">General / unsure</mat-option>
+        @for (c of competencies(); track c.id) {
+          <mat-option [value]="c.id">{{ c.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>When did this happen?</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="occurred_on" />
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>What happened?</mat-label>
+      <textarea matInput rows="5" formControlName="body"></textarea>
+    </mat-form-field>
+
+    <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+      Save note
+    </button>
+  </form>
+</mat-card>

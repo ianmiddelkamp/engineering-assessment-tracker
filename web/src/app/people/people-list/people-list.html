@@ -1,0 +1,54 @@
+<div class="header">
+  <h1>People</h1>
+  <button mat-raised-button color="primary" (click)="showAddForm.set(!showAddForm())">
+    <mat-icon>add</mat-icon>
+    Add person
+  </button>
+</div>
+
+@if (showAddForm()) {
+  <mat-card class="add-card">
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field appearance="outline">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Level</mat-label>
+        <mat-select formControlName="current_level_id">
+          @for (level of levels(); track level.id) {
+            <mat-option [value]="level.id">{{ level.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Title (optional)</mat-label>
+        <input matInput formControlName="title" />
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+        Save
+      </button>
+    </form>
+  </mat-card>
+}
+
+<mat-nav-list>
+  @for (person of people(); track person.id) {
+    <mat-list-item (click)="openDetail(person)" class="person-row">
+      <span matListItemTitle>
+        {{ person.name }}
+        @if (person.is_self) {
+          <span class="self-badge">you</span>
+        }
+      </span>
+      <span matListItemLine>{{ person.current_level_name }} @if (person.title) { · {{ person.title }} }</span>
+    </mat-list-item>
+  }
+</mat-nav-list>
+
+@if (!people().length) {
+  <p class="empty">No one here yet — add your first person above.</p>
+}
