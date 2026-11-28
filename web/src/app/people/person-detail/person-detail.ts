@@ -1,3 +1,4 @@
+import { HttpContext } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -8,9 +9,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Assessment, AssessorKind } from '../../models/assessment';
 import { Note, Person } from '../../models/person';
 import { AssessmentsService } from '../../services/assessments.service';
+import { SUPPRESS_ERROR_ALERT } from '../../services/error.interceptor';
 import { NotesService } from '../../services/notes.service';
 import { PeopleService } from '../../services/people.service';
 
@@ -37,6 +40,7 @@ export class PersonDetail {
   private notesService = inject(NotesService);
   private assessmentsService = inject(AssessmentsService);
   private fb = inject(FormBuilder);
+  private snackBar = inject(MatSnackBar);
 
   personId = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -71,8 +75,25 @@ export class PersonDetail {
   startAssessment(): void {
     if (this.newAssessmentForm.invalid) return;
     const { assessor_kind, period } = this.newAssessmentForm.getRawValue();
-    this.assessmentsService.create(this.personId, assessor_kind, period).subscribe((assessment) => {
-      this.router.navigate(['/assessments', assessment.id]);
+    const context = new HttpContext().set(SUPPRESS_ERROR_ALERT, true);
+    this.assessmentsService.create(this.personId, assessor_kind, period, context).subscribe({
+      next: (assessment) => this.router.navigate(['/assessments', assessment.id]),
+      error: (err) => {
+        const existing = this.assessments().find(
+          (a) => a.assessor_kind === assessor_kind && a.period === period,
+        );
+        if (err.status === 422 && existing) {
+          this.router.navigate(['/assessments', existing.id]);
+          return;
+        }
+        this.snackBar.open(
+          err.status === 422
+            ? `A ${assessor_kind} assessment for ${period} already exists — archive it first to start a new one.`
+            : 'Could not start the assessment. Please try again.',
+          'Dismiss',
+          { duration: 6000 },
+        );
+      },
     });
   }
 

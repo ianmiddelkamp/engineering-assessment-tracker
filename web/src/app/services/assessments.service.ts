@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-base-url';
@@ -21,10 +21,17 @@ export class AssessmentsService {
     return this.http.get<Assessment>(`${API_BASE_URL}/assessments/${id}`);
   }
 
-  create(personId: number, assessorKind: AssessorKind, period: string): Observable<Assessment> {
-    return this.http.post<Assessment>(`${API_BASE_URL}/people/${personId}/assessments`, {
-      assessment: { assessor_kind: assessorKind, period },
-    });
+  create(
+    personId: number,
+    assessorKind: AssessorKind,
+    period: string,
+    context?: HttpContext,
+  ): Observable<Assessment> {
+    return this.http.post<Assessment>(
+      `${API_BASE_URL}/people/${personId}/assessments`,
+      { assessment: { assessor_kind: assessorKind, period } },
+      context ? { context } : {},
+    );
   }
 
   update(
