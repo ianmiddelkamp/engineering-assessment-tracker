@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_172730) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_173720) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -83,7 +83,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_172730) do
     t.bigint "person_id", null: false
     t.string "source_type", null: false
     t.string "source_ref"
-    t.text "raw_content", null: false
+    t.text "raw_content"
     t.date "occurred_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

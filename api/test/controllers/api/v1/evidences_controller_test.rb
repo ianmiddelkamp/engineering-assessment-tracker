@@ -26,6 +26,25 @@ class Api::V1::EvidencesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "link", JSON.parse(response.body)["source_type"]
   end
 
+  test "create allows a link-only evidence item with no text" do
+    post api_v1_note_evidences_path(@note), params: { evidence: { source_ref: "github.com/x/y/pull/1" } }, as: :json
+
+    assert_response :created
+    assert_nil JSON.parse(response.body)["raw_content"]
+  end
+
+  test "create normalizes a schemeless link to https so it isn't a broken relative URL" do
+    post api_v1_note_evidences_path(@note), params: { evidence: { source_ref: "github.com/x/y/pull/1" } }, as: :json
+
+    assert_equal "https://github.com/x/y/pull/1", JSON.parse(response.body)["source_ref"]
+  end
+
+  test "create rejects an evidence item with neither text nor a link" do
+    post api_v1_note_evidences_path(@note), params: { evidence: {} }, as: :json
+
+    assert_response :unprocessable_entity
+  end
+
   test "destroy removes the evidence item without touching the note" do
     evidence = @note.evidences.create!(person: @person, raw_content: "extra", source_type: "text", occurred_on: @note.occurred_on)
 
