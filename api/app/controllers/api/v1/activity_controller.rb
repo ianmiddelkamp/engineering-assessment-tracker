@@ -1,0 +1,37 @@
+# Home page activity feed: recent notes and recent assessment activity, merged by recency.
+# Not a persisted event log - just the two things people actually do in this app, read fresh
+# each time, newest first.
+class Api::V1::ActivityController < Api::V1::BaseController
+  LIMIT = 20
+
+  def show
+    note_events = Note.active.includes(:person, :competency).order(created_at: :desc).limit(LIMIT).map do |note|
+      {
+        type: "note",
+        id: note.id,
+        person_id: note.person_id,
+        person_name: note.person.name,
+        competency_name: note.competency&.name,
+        body: note.body,
+        occurred_on: note.occurred_on,
+        at: note.created_at
+      }
+    end
+
+    assessment_events = Assessment.not_archived.includes(:person).order(created_at: :desc).limit(LIMIT).map do |assessment|
+      {
+        type: "assessment",
+        id: assessment.id,
+        person_id: assessment.person_id,
+        person_name: assessment.person.name,
+        assessor_kind: assessment.assessor_kind,
+        period: assessment.period,
+        status: assessment.status,
+        at: assessment.status == "final" ? assessment.updated_at : assessment.created_at
+      }
+    end
+
+    events = (note_events + assessment_events).sort_by { |e| -e[:at].to_f }.first(LIMIT)
+    render json: events
+  end
+end

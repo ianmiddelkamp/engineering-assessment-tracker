@@ -62,4 +62,26 @@ class Api::V1::NotesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert note.reload.archived
   end
+
+  test "top-level index returns notes across every person, each with person_name" do
+    other_level = Level.create!(name: "SWE3", display_order: 3)
+    other_person = Person.create!(name: "Alex", current_level: other_level)
+    mine = @person.notes.create!(body: "mine", occurred_on: "2026-01-01")
+    theirs = other_person.notes.create!(body: "theirs", occurred_on: "2026-01-01")
+
+    get api_v1_notes_path
+
+    body = JSON.parse(response.body)
+    ids_and_names = body.map { |n| [ n["id"], n["person_name"] ] }
+    assert_includes ids_and_names, [ mine.id, "Jane" ]
+    assert_includes ids_and_names, [ theirs.id, "Alex" ]
+  end
+
+  test "top-level index respects limit" do
+    3.times { |i| @person.notes.create!(body: "note #{i}", occurred_on: "2026-01-01") }
+
+    get api_v1_notes_path, params: { limit: 2 }
+
+    assert_equal 2, JSON.parse(response.body).size
+  end
 end
