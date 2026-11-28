@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_170929) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_172730) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -87,6 +87,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_170929) do
     t.date "occurred_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "note_id"
+    t.index ["note_id"], name: "index_evidences_on_note_id"
     t.index ["person_id"], name: "index_evidences_on_person_id"
   end
 
@@ -115,7 +117,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_170929) do
   create_table "notes", force: :cascade do |t|
     t.bigint "person_id", null: false
     t.bigint "competency_id"
-    t.bigint "evidence_id"
     t.text "body", null: false
     t.date "occurred_on", null: false
     t.datetime "created_at", null: false
@@ -123,7 +124,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_170929) do
     t.boolean "archived", default: false, null: false
     t.index ["archived"], name: "index_notes_on_archived"
     t.index ["competency_id"], name: "index_notes_on_competency_id"
-    t.index ["evidence_id"], name: "index_notes_on_evidence_id"
     t.index ["person_id"], name: "index_notes_on_person_id"
   end
 
@@ -165,12 +165,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_170929) do
   add_foreign_key "assessment_ratings", "competencies"
   add_foreign_key "assessments", "levels"
   add_foreign_key "assessments", "people"
+  add_foreign_key "evidences", "notes"
   add_foreign_key "evidences", "people"
   add_foreign_key "note_suggestions", "competencies"
   add_foreign_key "note_suggestions", "evidences"
   add_foreign_key "note_suggestions", "people"
   add_foreign_key "notes", "competencies"
-  add_foreign_key "notes", "evidences"
   add_foreign_key "notes", "people"
   add_foreign_key "people", "levels", column: "current_level_id"
   add_foreign_key "rubric_descriptors", "competencies"

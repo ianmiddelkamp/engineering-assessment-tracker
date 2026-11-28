@@ -12,7 +12,10 @@ Rails.application.routes.draw do
         resources :assessments, only: [ :index, :create ]
       end
 
-      resources :notes, only: [ :index, :show, :update, :destroy ]
+      resources :notes, only: [ :index, :show, :update, :destroy ] do
+        resources :evidences, only: [ :create ]
+      end
+      resources :evidences, only: [ :destroy ]
       resources :note_suggestions, only: [ :show, :update, :destroy ] # :create arrives with the AI extraction feature
 
       resources :assessments, only: [ :show, :update, :destroy ] do

@@ -16,8 +16,9 @@ class Api::V1::NotesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :created
     note = Note.last
-    assert_equal note.evidence.raw_content, note.body
-    assert_equal "manual", note.evidence.source_type
+    assert_equal 1, note.evidences.count
+    assert_equal note.evidences.first.raw_content, note.body
+    assert_equal "manual", note.evidences.first.source_type
   end
 
   test "index returns notes ordered by occurred_on desc" do
@@ -83,5 +84,16 @@ class Api::V1::NotesControllerTest < ActionDispatch::IntegrationTest
     get api_v1_notes_path, params: { limit: 2 }
 
     assert_equal 2, JSON.parse(response.body).size
+  end
+
+  test "note response includes its evidence items" do
+    note = @person.notes.create!(body: "original", occurred_on: "2026-01-01")
+    note.evidences.create!(person: @person, raw_content: "original", source_type: "manual", occurred_on: note.occurred_on)
+
+    get api_v1_note_path(note)
+
+    evidences = JSON.parse(response.body)["evidences"]
+    assert_equal 1, evidences.size
+    assert_equal "original", evidences.first["raw_content"]
   end
 end

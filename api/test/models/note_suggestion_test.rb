@@ -18,7 +18,7 @@ class NoteSuggestionTest < ActiveSupport::TestCase
     note = @suggestion.accept!
 
     assert note.persisted?
-    assert_equal @evidence, note.evidence
+    assert_includes note.evidences, @evidence.reload
     assert_equal @competency, note.competency
     assert_equal "accepted", @suggestion.reload.status
   end

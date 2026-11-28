@@ -6,7 +6,7 @@ class Evidence < ApplicationRecord
   KNOWN_SOURCE_TYPES = %w[manual slack_huddle github_pr].freeze
 
   belongs_to :person
-  has_many :notes, dependent: :nullify
+  belongs_to :note, optional: true
   has_many :note_suggestions, dependent: :destroy
 
   validates :source_type, presence: true

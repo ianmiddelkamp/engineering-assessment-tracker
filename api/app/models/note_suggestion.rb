@@ -17,10 +17,10 @@ class NoteSuggestion < ApplicationRecord
       created_note = Note.create!(
         person: person,
         competency: competency,
-        evidence: evidence,
         body: body,
         occurred_on: occurred_on
       )
+      evidence.update!(note: created_note)
       update!(status: "accepted")
       created_note
     end
