@@ -18,14 +18,10 @@
 
   @if (showNewAssessmentForm()) {
     <mat-card class="new-assessment-card">
+      <p class="hint">
+        {{ p.is_self ? 'This will be a self-assessment.' : 'This will be an assessment of ' + p.name + '.' }}
+      </p>
       <form [formGroup]="newAssessmentForm" (ngSubmit)="startAssessment()">
-        <mat-form-field appearance="outline">
-          <mat-label>Assessor</mat-label>
-          <mat-select formControlName="assessor_kind">
-            <mat-option value="self">Self</mat-option>
-            <mat-option value="manager">Manager</mat-option>
-          </mat-select>
-        </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Period</mat-label>
           <input matInput formControlName="period" />
@@ -47,7 +43,7 @@
     <div class="assessment-chips">
       @for (assessment of assessments(); track assessment.id) {
         <mat-card class="assessment-card" (click)="openAssessment(assessment)">
-          <strong>{{ assessment.period }} — {{ assessment.assessor_kind }}</strong>
+          <strong>{{ assessment.period }} — {{ assessment.assessor_kind === 'self' ? 'Self assessment' : 'Assessment of ' + p.name }}</strong>
           <span
             class="status-chip"
             [class.final]="assessment.status === 'final'"

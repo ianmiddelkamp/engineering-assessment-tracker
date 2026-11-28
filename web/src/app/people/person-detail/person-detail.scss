@@ -27,6 +27,11 @@
   margin-bottom: 24px;
   padding: 16px;
 
+  .hint {
+    margin: 0 0 12px;
+    color: var(--mat-sys-on-surface-variant, #666);
+  }
+
   form {
     display: flex;
     gap: 12px;

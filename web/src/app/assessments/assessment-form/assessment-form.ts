@@ -1,4 +1,3 @@
-import { TitleCasePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -13,9 +12,10 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { debounceTime, Subject } from 'rxjs';
 import { Assessment, AssessmentRating, Rating, RATING_LABELS } from '../../models/assessment';
 import { Competency, RubricDescriptor } from '../../models/rubric';
-import { Note } from '../../models/person';
+import { Note, Person } from '../../models/person';
 import { AssessmentsService } from '../../services/assessments.service';
 import { NotesService } from '../../services/notes.service';
+import { PeopleService } from '../../services/people.service';
 import { RubricService } from '../../services/rubric.service';
 
 @Component({
@@ -23,7 +23,6 @@ import { RubricService } from '../../services/rubric.service';
   imports: [
     FormsModule,
     RouterLink,
-    TitleCasePipe,
     MatButtonModule,
     MatCardModule,
     MatChipsModule,
@@ -41,6 +40,7 @@ export class AssessmentForm {
   private assessmentsService = inject(AssessmentsService);
   private rubricService = inject(RubricService);
   private notesService = inject(NotesService);
+  private peopleService = inject(PeopleService);
 
   readonly ratingOptions: Rating[] = ['no_basis', 'approaching', 'meeting', 'exceeding'];
   readonly ratingLabels = RATING_LABELS;
@@ -48,6 +48,7 @@ export class AssessmentForm {
   assessmentId = Number(this.route.snapshot.paramMap.get('id'));
 
   assessment = signal<Assessment | null>(null);
+  person = signal<Person | null>(null);
   competencies = signal<Competency[]>([]);
   notes = signal<Note[]>([]);
   levelOrderById = signal<Map<number, number>>(new Map());
@@ -55,6 +56,14 @@ export class AssessmentForm {
   isFinal = computed(() => this.assessment()?.status === 'final');
   isArchived = computed(() => this.assessment()?.status === 'archived');
   isReadOnly = computed(() => this.isFinal() || this.isArchived());
+
+  title = computed(() => {
+    const assessment = this.assessment();
+    if (!assessment) return '';
+    return assessment.assessor_kind === 'self'
+      ? 'Self Assessment'
+      : `Assessment of ${this.person()?.name ?? '...'}`;
+  });
 
   private justificationChange$ = new Subject<{ ratingId: number; rating: Rating; justification: string }>();
 
@@ -71,6 +80,7 @@ export class AssessmentForm {
     this.assessmentsService.get(this.assessmentId).subscribe((assessment) => {
       this.assessment.set(assessment);
       this.notesService.listForPerson(assessment.person_id).subscribe((notes) => this.notes.set(notes));
+      this.peopleService.get(assessment.person_id).subscribe((person) => this.person.set(person));
     });
     this.rubricService.getCompetencies().subscribe((c) => this.competencies.set(c));
     this.rubricService

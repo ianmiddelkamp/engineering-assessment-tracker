@@ -8,7 +8,6 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Assessment, AssessorKind } from '../../models/assessment';
 import { Note, Person } from '../../models/person';
@@ -28,7 +27,6 @@ import { PeopleService } from '../../services/people.service';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
-    MatSelectModule,
   ],
   templateUrl: './person-detail.html',
   styleUrl: './person-detail.scss',
@@ -51,9 +49,14 @@ export class PersonDetail {
   showArchived = signal(false);
 
   newAssessmentForm = this.fb.nonNullable.group({
-    assessor_kind: ['self' as AssessorKind, Validators.required],
     period: [String(new Date().getFullYear()), Validators.required],
   });
+
+  /** You can only ever self-assess yourself; assessing anyone else is always "an assessment of
+   * them", with no requirement that you actually manage them. */
+  assessorKindFor(person: Person): AssessorKind {
+    return person.is_self ? "self" : "manager";
+  }
 
   constructor() {
     this.reload();
@@ -73,8 +76,10 @@ export class PersonDetail {
   }
 
   startAssessment(): void {
-    if (this.newAssessmentForm.invalid) return;
-    const { assessor_kind, period } = this.newAssessmentForm.getRawValue();
+    const person = this.person();
+    if (this.newAssessmentForm.invalid || !person) return;
+    const assessor_kind = this.assessorKindFor(person);
+    const { period } = this.newAssessmentForm.getRawValue();
     const context = new HttpContext().set(SUPPRESS_ERROR_ALERT, true);
     this.assessmentsService.create(this.personId, assessor_kind, period, context).subscribe({
       next: (assessment) => this.router.navigate(['/assessments', assessment.id]),
@@ -86,11 +91,12 @@ export class PersonDetail {
           this.router.navigate(['/assessments', existing.id]);
           return;
         }
+        const kindLabel = assessor_kind === "self" ? "self-assessment" : "assessment";
         this.snackBar.open(
           err.status === 422
-            ? `A ${assessor_kind} assessment for ${period} already exists — archive it first to start a new one.`
-            : 'Could not start the assessment. Please try again.',
-          'Dismiss',
+            ? `A ${kindLabel} for ${period} already exists — archive it first to start a new one.`
+            : "Could not start the assessment. Please try again.",
+          "Dismiss",
           { duration: 6000 },
         );
       },

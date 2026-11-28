@@ -1,7 +1,7 @@
 @if (assessment(); as a) {
   <div class="header">
     <div>
-      <h1>{{ a.assessor_kind | titlecase }} Assessment — {{ a.period }}</h1>
+      <h1>{{ title() }} — {{ a.period }}</h1>
       <p class="subtitle">Rating against {{ a.level_name }}</p>
     </div>
     <div class="actions">
