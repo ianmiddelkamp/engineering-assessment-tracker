@@ -43,41 +43,55 @@
 </mat-card>
 
 @if (isEditing) {
-  <mat-card class="evidence-card">
-    <h2>Evidence</h2>
-    <p class="hint">
-      Anything backing this up — text (markdown supported), a link, or both. Add as many as you
-      like.
-    </p>
-
-    @if (evidences().length) {
-      <div class="evidence-list">
-        @for (evidence of evidences(); track evidence.id) {
-          <app-evidence-list-item [evidence]="evidence" (remove)="removeEvidence($event)" />
-        }
-      </div>
-    } @else {
-      <p class="hint">No evidence added yet.</p>
-    }
-
-    <form [formGroup]="evidenceForm" (ngSubmit)="addEvidence()" class="evidence-form">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Evidence text (optional, markdown supported)</mat-label>
-        <textarea matInput rows="2" formControlName="raw_content"></textarea>
-      </mat-form-field>
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Link (optional)</mat-label>
-        <input matInput formControlName="source_ref" placeholder="https://..." />
-      </mat-form-field>
-      @if (evidenceForm.errors?.['textOrLinkRequired'] && evidenceForm.dirty) {
-        <p class="form-error">Add some text, a link, or both.</p>
+  <div class="evidence-section">
+    <div class="evidence-header">
+      <h2>Evidence</h2>
+      @if (!showEvidenceForm()) {
+        <button mat-stroked-button (click)="showEvidenceForm.set(true)">
+          <mat-icon>add</mat-icon>
+          Add evidence
+        </button>
       }
-      <button mat-stroked-button type="submit" [disabled]="evidenceForm.invalid">
-        <mat-icon>add</mat-icon>
-        Add evidence
-      </button>
-    </form>
-  </mat-card>
+    </div>
+
+    @if (!showEvidenceForm()) {
+      @if (evidences().length) {
+        <div class="evidence-list">
+          @for (evidence of evidences(); track evidence.id) {
+            <app-evidence-list-item [evidence]="evidence" (remove)="removeEvidence($event)" />
+          }
+        </div>
+      } @else {
+        <p class="hint">No evidence added yet.</p>
+      }
+    } @else {
+      <mat-card class="evidence-card">
+        <p class="hint">
+          Anything backing this up — text (markdown supported), a link, or both.
+        </p>
+        <form [formGroup]="evidenceForm" (ngSubmit)="addEvidence()" class="evidence-form">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Evidence text (optional, markdown supported)</mat-label>
+            <textarea matInput rows="2" formControlName="raw_content"></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Link (optional)</mat-label>
+            <input matInput formControlName="source_ref" placeholder="https://..." />
+          </mat-form-field>
+          @if (evidenceForm.errors?.['textOrLinkRequired'] && evidenceForm.dirty) {
+            <p class="form-error">Add some text, a link, or both.</p>
+          }
+          <div class="evidence-form-actions">
+            <button mat-raised-button color="primary" type="submit" [disabled]="evidenceForm.invalid">
+              <mat-icon>add</mat-icon>
+              Add evidence
+            </button>
+            <button mat-button type="button" (click)="showEvidenceForm.set(false)">Cancel</button>
+          </div>
+        </form>
+      </mat-card>
+    }
+  </div>
 
   <a mat-button [routerLink]="['/people', personId]">← Back to person</a>
 }

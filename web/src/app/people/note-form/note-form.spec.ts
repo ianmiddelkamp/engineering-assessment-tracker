@@ -80,6 +80,23 @@ describe('NoteForm', () => {
     expect(component.evidenceForm.value.raw_content).toBe('');
   });
 
+  it('showEvidenceForm defaults to hidden and closes again after a successful add', () => {
+    create({ id: '1', noteId: '42' });
+    httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({ id: 42, occurred_on: '2026-03-10', body: 'x', evidences: [] });
+
+    expect(component.showEvidenceForm()).toBe(false);
+
+    component.showEvidenceForm.set(true);
+    component.evidenceForm.setValue({ raw_content: 'They said this', source_ref: '' });
+    component.addEvidence();
+
+    httpMock
+      .expectOne(`${API_BASE_URL}/notes/42/evidences`)
+      .flush({ id: 9, note_id: 42, source_type: 'text', source_ref: null, raw_content: 'They said this', occurred_on: '2026-03-10', created_at: '' });
+
+    expect(component.showEvidenceForm()).toBe(false);
+  });
+
   it('addEvidence allows a link-only item with no text', () => {
     create({ id: '1', noteId: '42' });
     httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({ id: 42, occurred_on: '2026-03-10', body: 'x', evidences: [] });

@@ -70,6 +70,7 @@ export class NoteForm {
   person = signal<Person | null>(null);
   levelOrderById = signal<Map<number, number>>(new Map());
   evidences = signal<Evidence[]>([]);
+  showEvidenceForm = signal(false);
 
   form = this.fb.nonNullable.group({
     competency_id: [null as number | null],
@@ -150,6 +151,7 @@ export class NoteForm {
       .subscribe((evidence) => {
         this.evidences.set([...this.evidences(), evidence]);
         this.evidenceForm.reset({ raw_content: '', source_ref: '' });
+        this.showEvidenceForm.set(false);
       });
   }
 
