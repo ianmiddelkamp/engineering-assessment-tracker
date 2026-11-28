@@ -1,0 +1,39 @@
+<div class="header">
+  <h1>Notes</h1>
+  <button mat-button (click)="toggleShowArchived()">
+    {{ showArchived() ? 'Hide archived' : 'Show archived' }}
+  </button>
+</div>
+
+@if (notes().length) {
+  <div class="notes">
+    @for (note of notes(); track note.id) {
+      <mat-card class="note-card" [class.archived]="note.archived">
+        <div class="note-header">
+          <span class="person-name">
+            <a [routerLink]="['/people', note.person_id]">{{ note.person_name }}</a>
+          </span>
+          <span class="competency-chip">{{ note.competency_name || 'General' }}</span>
+          <span class="note-date">{{ note.occurred_on }}</span>
+        </div>
+        <p>{{ note.body }}</p>
+        <div class="note-actions">
+          <button mat-icon-button (click)="editNote(note)" matTooltip="Edit">
+            <mat-icon>edit</mat-icon>
+          </button>
+          @if (note.archived) {
+            <button mat-icon-button (click)="unarchiveNote(note)" matTooltip="Unarchive">
+              <mat-icon>unarchive</mat-icon>
+            </button>
+          } @else {
+            <button mat-icon-button (click)="archiveNote(note)" matTooltip="Archive">
+              <mat-icon>archive</mat-icon>
+            </button>
+          }
+        </div>
+      </mat-card>
+    }
+  </div>
+} @else {
+  <p class="empty">No notes yet.</p>
+}

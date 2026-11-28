@@ -1,10 +1,23 @@
 .brand {
   cursor: pointer;
   font-weight: 500;
+  margin-right: 24px;
 }
 
-.spacer {
+.nav {
+  display: flex;
+  gap: 4px;
   flex: 1 1 auto;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .active-link {
+    background: rgba(255, 255, 255, 0.16);
+  }
 }
 
 .content {

@@ -1,14 +1,17 @@
 import { Routes } from '@angular/router';
+import { Home } from './home/home';
 import { PeopleList } from './people/people-list/people-list';
 import { PersonDetail } from './people/person-detail/person-detail';
 import { NoteForm } from './people/note-form/note-form';
+import { NotesPage } from './notes/notes-page/notes-page';
 import { AssessmentForm } from './assessments/assessment-form/assessment-form';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'people', pathMatch: 'full' },
+  { path: '', component: Home },
   { path: 'people', component: PeopleList },
   { path: 'people/:id', component: PersonDetail },
   { path: 'people/:id/notes/new', component: NoteForm },
   { path: 'people/:id/notes/:noteId/edit', component: NoteForm },
+  { path: 'notes', component: NotesPage },
   { path: 'assessments/:id', component: AssessmentForm },
 ];

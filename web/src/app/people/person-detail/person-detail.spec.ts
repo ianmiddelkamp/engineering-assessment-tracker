@@ -104,6 +104,7 @@ describe('PersonDetail', () => {
     const note: Note = {
       id: 5,
       person_id: 1,
+      person_name: 'Jane',
       competency_id: null,
       competency_name: null,
       evidence_id: null,
@@ -130,6 +131,7 @@ describe('PersonDetail', () => {
     const note: Note = {
       id: 5,
       person_id: 1,
+      person_name: 'Jane',
       competency_id: null,
       competency_name: null,
       evidence_id: null,

@@ -19,6 +19,11 @@ export class NotesService {
     return this.http.get<Note[]>(`${API_BASE_URL}/people/${personId}/notes`, { params });
   }
 
+  listAll(includeArchived = false): Observable<Note[]> {
+    const params: Record<string, string> = includeArchived ? { include_archived: 'true' } : {};
+    return this.http.get<Note[]>(`${API_BASE_URL}/notes`, { params });
+  }
+
   get(id: number): Observable<Note> {
     return this.http.get<Note>(`${API_BASE_URL}/notes/${id}`);
   }

@@ -1,0 +1,77 @@
+<h1>Home</h1>
+
+<div class="grid">
+  <mat-card class="advocacy-card">
+    <h2>Last time you advocated for yourself</h2>
+    @if (lastSelfNote(); as note) {
+      <p class="note-date">{{ note.occurred_on }}</p>
+      <p>{{ note.body }}</p>
+    } @else {
+      <p class="empty">
+        No self notes yet. Writing down what you did — not just waiting for the year-end form — is
+        how you actually advocate for yourself.
+      </p>
+    }
+    <button mat-raised-button color="primary" (click)="advocateNow()" [disabled]="!selfPerson()">
+      <mat-icon>campaign</mat-icon>
+      Advocate now
+    </button>
+  </mat-card>
+
+  <mat-card class="quick-add-card">
+    <h2>Add a note for someone else</h2>
+    <form [formGroup]="otherPersonForm" (ngSubmit)="addNoteForOther()">
+      <mat-form-field appearance="outline">
+        <mat-label>Person</mat-label>
+        <mat-select formControlName="person_id">
+          @for (person of otherPeople(); track person.id) {
+            <mat-option [value]="person.id">{{ person.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <button mat-raised-button color="primary" type="submit" [disabled]="!otherPersonForm.value.person_id">
+        <mat-icon>note_add</mat-icon>
+        Add note
+      </button>
+    </form>
+  </mat-card>
+</div>
+
+<div class="links">
+  <a mat-stroked-button routerLink="/people">
+    <mat-icon>people</mat-icon>
+    People
+  </a>
+  <a mat-stroked-button routerLink="/notes">
+    <mat-icon>sticky_note_2</mat-icon>
+    All notes
+  </a>
+</div>
+
+<h2>Activity log</h2>
+@if (activity().length) {
+  <div class="activity-list">
+    @for (event of activity(); track event.type + '-' + event.id) {
+      <a class="activity-row" [routerLink]="activityLink(event)">
+        @if (event.type === 'note') {
+          <mat-icon>sticky_note_2</mat-icon>
+          <span class="activity-text">
+            <strong>{{ event.person_name }}</strong>
+            @if (event.competency_name) { — {{ event.competency_name }} }
+            : {{ event.body }}
+          </span>
+        } @else {
+          <mat-icon>assignment</mat-icon>
+          <span class="activity-text">
+            <strong>{{ event.person_name }}</strong> —
+            {{ event.assessor_kind === 'self' ? 'self-assessment' : 'assessment' }}
+            for {{ event.period }} ({{ event.status }})
+          </span>
+        }
+        <span class="activity-at">{{ event.at | date: 'short' }}</span>
+      </a>
+    }
+  </div>
+} @else {
+  <p class="empty">No activity yet.</p>
+}

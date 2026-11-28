@@ -12,6 +12,7 @@ export interface Person {
 export interface Note {
   id: number;
   person_id: number;
+  person_name: string;
   competency_id: number | null;
   competency_name: string | null;
   evidence_id: number | null;
