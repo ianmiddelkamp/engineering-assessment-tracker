@@ -3,6 +3,7 @@ export interface NoteActivityEvent {
   id: number;
   person_id: number;
   person_name: string;
+  person_avatar_url: string | null;
   competency_name: string | null;
   body: string;
   occurred_on: string;
@@ -14,6 +15,7 @@ export interface AssessmentActivityEvent {
   id: number;
   person_id: number;
   person_name: string;
+  person_avatar_url: string | null;
   assessor_kind: 'self' | 'manager';
   period: string;
   status: 'draft' | 'final' | 'archived';

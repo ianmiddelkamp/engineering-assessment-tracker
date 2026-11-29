@@ -12,6 +12,7 @@ import { Note, Person } from '../models/person';
 import { ActivityService } from '../services/activity.service';
 import { NotesService } from '../services/notes.service';
 import { PeopleService } from '../services/people.service';
+import { PersonAvatar } from '../shared/person-avatar/person-avatar';
 
 @Component({
   selector: 'app-home',
@@ -24,6 +25,7 @@ import { PeopleService } from '../services/people.service';
     MatFormFieldModule,
     MatIconModule,
     MatSelectModule,
+    PersonAvatar,
   ],
   templateUrl: './home.html',
   styleUrl: './home.scss',

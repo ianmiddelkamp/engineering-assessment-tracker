@@ -21,6 +21,48 @@
     </mat-card>
   }
 
+  @if (unknownPeople().length) {
+    <div class="suggested-people-section">
+      <h2>Unknown people</h2>
+      <p class="hint">These people appear in this analysis but aren't in your team yet.</p>
+      <div class="suggested-people">
+        @for (p of unknownPeople(); track p.name) {
+          <mat-card class="suggested-person-card">
+            @if (addedPeopleNames().has(p.name.toLowerCase())) {
+              <div class="person-added">
+                <mat-icon>check_circle</mat-icon>
+                <span>{{ p.name }} added</span>
+              </div>
+            } @else {
+              <app-person-form
+                [levels]="levels()"
+                [prefillParts]="p.parts"
+                submitLabel="Add person"
+                (saved)="addPerson(p.name, $event)"
+                [showCancel]="false"
+              />
+            }
+          </mat-card>
+        }
+      </div>
+    </div>
+  }
+
+  @if (editingPerson()) {
+    <mat-card class="edit-person-card">
+      <div class="edit-person-header">
+        <strong>Edit {{ editingPerson()!.name }}</strong>
+        <button mat-icon-button (click)="editingPerson.set(null)"><mat-icon>close</mat-icon></button>
+      </div>
+      <app-person-form
+        [person]="editingPerson()"
+        [levels]="levels()"
+        (saved)="savePerson($event)"
+        (cancelled)="editingPerson.set(null)"
+      />
+    </mat-card>
+  }
+
   <div class="events-header">
     <h2>{{ r.events.length }} event{{ r.events.length === 1 ? '' : 's' }}</h2>
   </div>
@@ -29,7 +71,15 @@
     @for (event of r.events; track event.id; let i = $index) {
       <mat-card class="event-card" [class.saved]="isSaved(i)">
         <div class="event-meta">
+          <app-person-avatar [avatarUrl]="event.person_avatar_url" [name]="event.person_name" size="sm" />
           <span class="person-chip">{{ event.person_name }}</span>
+          @if (isPersonKnown(event.person_name)) {
+            @if (personByName(event.person_name); as p) {
+              <button mat-icon-button class="edit-person-btn" (click)="editingPerson.set(p)" matTooltip="Edit {{ p.name }}">
+                <mat-icon>edit</mat-icon>
+              </button>
+            }
+          }
           <span class="competency-chip">{{ event.competency_name }}</span>
           @if (event.occurred_on) {
             <span class="event-date">{{ event.occurred_on }}</span>
@@ -44,7 +94,7 @@
           <blockquote class="evidence-excerpt">{{ event.evidence_excerpt }}</blockquote>
         }
         @if (!isPersonKnown(event.person_name)) {
-          <p class="unknown-person-hint">{{ event.person_name }} is not in your team — add them from the <a routerLink="/people">People</a> page first.</p>
+          <p class="unknown-person-hint">Add {{ event.person_name }} above to save this note.</p>
         } @else {
           <app-note-value-rating
             [rating]="valueRatings().get(i) ?? null"

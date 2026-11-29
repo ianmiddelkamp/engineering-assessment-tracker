@@ -12,11 +12,15 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Assessment, AssessorKind } from '../../models/assessment';
 import { Note, Person } from '../../models/person';
+import { Level } from '../../models/rubric';
 import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dialog.service';
 import { AssessmentsService } from '../../services/assessments.service';
 import { SUPPRESS_ERROR_ALERT } from '../../services/error.interceptor';
 import { NotesService } from '../../services/notes.service';
 import { PeopleService } from '../../services/people.service';
+import { RubricService } from '../../services/rubric.service';
+import { PersonAvatar } from '../../shared/person-avatar/person-avatar';
+import { PersonForm, PersonFormValue } from '../../shared/person-form/person-form';
 
 @Component({
   selector: 'app-person-detail',
@@ -30,6 +34,8 @@ import { PeopleService } from '../../services/people.service';
     MatIconModule,
     MatInputModule,
     MatTooltipModule,
+    PersonAvatar,
+    PersonForm,
   ],
   templateUrl: './person-detail.html',
   styleUrl: './person-detail.scss',
@@ -40,6 +46,7 @@ export class PersonDetail {
   private peopleService = inject(PeopleService);
   private notesService = inject(NotesService);
   private assessmentsService = inject(AssessmentsService);
+  private rubricService = inject(RubricService);
   private fb = inject(FormBuilder);
   private snackBar = inject(MatSnackBar);
   private confirmationDialog = inject(ConfirmationDialogService);
@@ -49,7 +56,9 @@ export class PersonDetail {
   person = signal<Person | null>(null);
   notes = signal<Note[]>([]);
   assessments = signal<Assessment[]>([]);
+  levels = signal<Level[]>([]);
   showNewAssessmentForm = signal(false);
+  showEditForm = signal(false);
   showArchivedAssessments = signal(false);
   showArchivedNotes = signal(false);
 
@@ -57,24 +66,38 @@ export class PersonDetail {
     period: [String(new Date().getFullYear()), Validators.required],
   });
 
-  /** You can only ever self-assess yourself; assessing anyone else is always "an assessment of
-   * them", with no requirement that you actually manage them. */
   assessorKindFor(person: Person): AssessorKind {
-    return person.is_self ? "self" : "manager";
+    return person.is_self ? 'self' : 'manager';
   }
 
   constructor() {
     this.reload();
+    this.rubricService.getLevels().subscribe((levels) => this.levels.set(levels));
+  }
+
+  savePerson(value: PersonFormValue): void {
+    const base = this.peopleService.update(this.personId, {
+      first_name: value.first_name,
+      last_name: value.last_name,
+      title: value.title,
+      current_level_id: value.current_level_id,
+      avatar_url: value.avatar_url,
+    });
+    const finish = (person: Person) => {
+      this.person.set(person);
+      this.showEditForm.set(false);
+    };
+    if (value.avatar_file) {
+      base.subscribe(() => this.peopleService.uploadAvatar(this.personId, value.avatar_file!).subscribe(finish));
+    } else {
+      base.subscribe(finish);
+    }
   }
 
   reload(): void {
     this.peopleService.get(this.personId).subscribe((person) => this.person.set(person));
-    this.notesService
-      .listForPerson(this.personId, this.showArchivedNotes())
-      .subscribe((notes) => this.notes.set(notes));
-    this.assessmentsService
-      .listForPerson(this.personId, this.showArchivedAssessments())
-      .subscribe((assessments) => this.assessments.set(assessments));
+    this.notesService.listForPerson(this.personId, this.showArchivedNotes()).subscribe((notes) => this.notes.set(notes));
+    this.assessmentsService.listForPerson(this.personId, this.showArchivedAssessments()).subscribe((assessments) => this.assessments.set(assessments));
   }
 
   toggleShowArchivedAssessments(): void {
@@ -92,17 +115,15 @@ export class PersonDetail {
   }
 
   archiveNote(note: Note): void {
-    this.confirmationDialog
-      .confirm({
-        title: 'Archive this note?',
-        message: "It will be hidden from the person's active timeline, but not deleted.",
-        confirmText: 'Archive',
-        destructive: true,
-      })
-      .subscribe((confirmed) => {
-        if (!confirmed) return;
-        this.notesService.archive(note.id).subscribe(() => this.reload());
-      });
+    this.confirmationDialog.confirm({
+      title: 'Archive this note?',
+      message: "It will be hidden from the person's active timeline, but not deleted.",
+      confirmText: 'Archive',
+      destructive: true,
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.notesService.archive(note.id).subscribe(() => this.reload());
+    });
   }
 
   unarchiveNote(note: Note): void {
@@ -118,19 +139,17 @@ export class PersonDetail {
     this.assessmentsService.create(this.personId, assessor_kind, period, context).subscribe({
       next: (assessment) => this.router.navigate(['/assessments', assessment.id]),
       error: (err) => {
-        const existing = this.assessments().find(
-          (a) => a.assessor_kind === assessor_kind && a.period === period,
-        );
+        const existing = this.assessments().find((a) => a.assessor_kind === assessor_kind && a.period === period);
         if (err.status === 422 && existing) {
           this.router.navigate(['/assessments', existing.id]);
           return;
         }
-        const kindLabel = assessor_kind === "self" ? "self-assessment" : "assessment";
+        const kindLabel = assessor_kind === 'self' ? 'self-assessment' : 'assessment';
         this.snackBar.open(
           err.status === 422
             ? `A ${kindLabel} for ${period} already exists — archive it first to start a new one.`
-            : "Could not start the assessment. Please try again.",
-          "Dismiss",
+            : 'Could not start the assessment. Please try again.',
+          'Dismiss',
           { duration: 6000 },
         );
       },

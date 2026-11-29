@@ -67,7 +67,11 @@
     @for (event of activity(); track event.type + '-' + event.id) {
       <a class="activity-row" [routerLink]="activityLink(event)">
         @if (event.type === 'note') {
-          <mat-icon>sticky_note_2</mat-icon>
+          <app-person-avatar
+            [avatarUrl]="event.person_avatar_url"
+            [name]="event.person_name"
+            size="sm"
+          />
           <span class="activity-text">
             <strong>{{ event.person_name }}</strong>
             @if (event.competency_name) { — {{ event.competency_name }} }
@@ -79,7 +83,11 @@
             AI analysis@if (event.source_ref) { — {{ event.source_ref }} }
           </span>
         } @else {
-          <mat-icon>assignment</mat-icon>
+          <app-person-avatar
+            [avatarUrl]="event.person_avatar_url"
+            [name]="event.person_name"
+            size="sm"
+          />
           <span class="activity-text">
             <strong>{{ event.person_name }}</strong> —
             {{ event.assessor_kind === 'self' ? 'self-assessment' : 'assessment' }}

@@ -19,16 +19,25 @@ class Api::V1::AnalyzeResponsesController < Api::V1::BaseController
   end
 
   def show
-    response = AnalyzeResponse.includes(:analyze_response_events).find(params[:id])
+    response = AnalyzeResponse.find(params[:id])
+    events = response.analyze_response_events.order(:id)
+
+    person_names = events.map(&:person_name).uniq
+    people_by_name = Person.where("LOWER(first_name || ' ' || last_name) IN (?)", person_names.map(&:downcase))
+                           .index_by { |p| p.name.downcase }
+
     render json: {
       id: response.id,
       source_ref: response.source_ref,
       created_at: response.created_at,
       input_content: response.input_content,
-      events: response.analyze_response_events.order(:id).map { |e|
+      events: events.map { |e|
+        person = people_by_name[e.person_name.downcase]
         {
           id: e.id,
           person_name: e.person_name,
+          person_avatar_url: person ? avatar_url_for(person) : nil,
+          person_name_parts: person ? { first_name: person.first_name, last_name: person.last_name } : split_name(e.person_name),
           competency_name: e.competency_name,
           event_summary: e.event_summary,
           suggested_note_body: e.suggested_note_body,

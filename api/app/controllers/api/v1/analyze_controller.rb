@@ -2,7 +2,7 @@ class Api::V1::AnalyzeController < Api::V1::BaseController
   def create
     content = params.require(:content)
     source_ref = params[:source_ref].presence
-    people = Person.order(:name)
+    people = Person.order(:last_name, :first_name)
     competencies = Competency.order(:display_order)
     calibration_examples = select_calibration_examples
 
@@ -32,7 +32,7 @@ class Api::V1::AnalyzeController < Api::V1::BaseController
     render json: {
       analyze_response_id: ar.id,
       events: events_json,
-      suggested_people: result.suggested_people.map(&:to_h)
+      suggested_people: result.suggested_people.map { |p| split_name(p.name) }
     }
   end
 

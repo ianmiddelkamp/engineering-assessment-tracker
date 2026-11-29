@@ -2,6 +2,8 @@ import { Evidence } from './evidence';
 
 export interface Person {
   id: number;
+  first_name: string;
+  last_name: string;
   name: string;
   is_self: boolean;
   current_level_id: number;

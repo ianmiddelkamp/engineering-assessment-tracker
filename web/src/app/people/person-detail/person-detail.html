@@ -1,10 +1,16 @@
 @if (person(); as p) {
   <div class="header">
-    <div>
-      <h1>{{ p.name }} @if (p.is_self) { <span class="self-badge">you</span> }</h1>
-      <p class="subtitle">{{ p.current_level_name }} @if (p.title) { · {{ p.title }} }</p>
+    <div class="header-identity">
+      <app-person-avatar [avatarUrl]="p.avatar_url" [name]="p.name" size="lg" />
+      <div>
+        <h1>{{ p.name }} @if (p.is_self) { <span class="self-badge">you</span> }</h1>
+        <p class="subtitle">{{ p.current_level_name }} @if (p.title) { · {{ p.title }} }</p>
+      </div>
     </div>
     <div class="actions">
+      <button mat-icon-button (click)="showEditForm.set(true)" matTooltip="Edit person">
+        <mat-icon>edit</mat-icon>
+      </button>
       <a mat-stroked-button [routerLink]="['/people', personId, 'notes', 'new']">
         <mat-icon>note_add</mat-icon>
         Add note
@@ -15,6 +21,17 @@
       </button>
     </div>
   </div>
+
+  @if (showEditForm()) {
+    <mat-card class="edit-card">
+      <app-person-form
+        [person]="person()"
+        [levels]="levels()"
+        (saved)="savePerson($event)"
+        (cancelled)="showEditForm.set(false)"
+      />
+    </mat-card>
+  }
 
   @if (showNewAssessmentForm()) {
     <mat-card class="new-assessment-card">
