@@ -19,6 +19,10 @@ class Api::V1::NotesController < Api::V1::BaseController
       evidence_source_ref = attributes.delete("evidence_source_ref")
       evidence_only = ActiveModel::Type::Boolean.new.cast(attributes.delete("evidence_only"))
       note = person.notes.create!(attributes)
+      if params[:analyze_response_event_id].present?
+        AnalyzeResponseEvent.where(id: params[:analyze_response_event_id])
+          .update_all(note_id: note.id, value_rating: note.value_rating)
+      end
       unless evidence_only
         note.evidences.create!(
           person: person,

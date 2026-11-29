@@ -31,7 +31,16 @@ class Api::V1::ActivityController < Api::V1::BaseController
       }
     end
 
-    events = (note_events + assessment_events).sort_by { |e| -e[:at].to_f }.first(LIMIT)
+    analyze_events = AnalyzeResponse.order(created_at: :desc).limit(LIMIT).map do |ar|
+      {
+        type: "analyze_response",
+        id: ar.id,
+        source_ref: ar.source_ref,
+        at: ar.created_at
+      }
+    end
+
+    events = (note_events + assessment_events + analyze_events).sort_by { |e| -e[:at].to_f }.first(LIMIT)
     render json: events
   end
 end

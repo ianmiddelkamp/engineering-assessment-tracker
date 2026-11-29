@@ -5,6 +5,7 @@ import { map } from 'rxjs/operators';
 import { API_BASE_URL } from '../api-base-url';
 
 export interface CompetencyEvent {
+  analyze_response_event_id: number;
   person_name: string;
   competency_name: string;
   event_summary: string;
@@ -18,6 +19,7 @@ export interface SuggestedPerson {
 }
 
 export interface AnalysisResult {
+  analyzeResponseId: number;
   events: CompetencyEvent[];
   suggestedPeople: SuggestedPerson[];
 }
@@ -26,17 +28,21 @@ export interface AnalysisResult {
 export class AiAnalysisService {
   private http = inject(HttpClient);
 
-  analyze(content: string): Observable<AnalysisResult> {
+  analyze(content: string, sourceRef?: string): Observable<AnalysisResult> {
     return this.http
-      .post<{ events: CompetencyEvent[]; suggested_people: SuggestedPerson[] }>(`${API_BASE_URL}/analyze`, { content })
-      .pipe(map((r) => ({ events: r.events, suggestedPeople: r.suggested_people })));
+      .post<{ analyze_response_id: number; events: CompetencyEvent[]; suggested_people: SuggestedPerson[] }>(
+        `${API_BASE_URL}/analyze`,
+        { content, source_ref: sourceRef || null }
+      )
+      .pipe(map((r) => ({ analyzeResponseId: r.analyze_response_id, events: r.events, suggestedPeople: r.suggested_people })));
   }
 
-  calibrate(body: string, competencyName: string, polarity: 'strong' | 'weak'): Observable<void> {
+  calibrate(body: string, competencyName: string, polarity: 'strong' | 'weak', analyzeResponseEventId?: number): Observable<void> {
     return this.http.post<void>(`${API_BASE_URL}/calibrate`, {
       body,
       competency_name: competencyName,
       polarity,
+      analyze_response_event_id: analyzeResponseEventId ?? null,
     });
   }
 }

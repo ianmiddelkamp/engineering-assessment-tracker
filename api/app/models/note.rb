@@ -27,6 +27,7 @@ class Note < ApplicationRecord
       GenerateCalibrationExampleJob.perform_later(id)
     else
       AiCalibrationExample.where(note_id: id).delete_all
+      AnalyzeResponseEvent.where(note_id: id).update_all(calibration_fired: false)
     end
   end
 end

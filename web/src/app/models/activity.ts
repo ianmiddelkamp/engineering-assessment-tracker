@@ -20,4 +20,11 @@ export interface AssessmentActivityEvent {
   at: string;
 }
 
-export type ActivityEvent = NoteActivityEvent | AssessmentActivityEvent;
+export interface AnalyzeResponseActivityEvent {
+  type: 'analyze_response';
+  id: number;
+  source_ref: string | null;
+  at: string;
+}
+
+export type ActivityEvent = NoteActivityEvent | AssessmentActivityEvent | AnalyzeResponseActivityEvent;

@@ -70,8 +70,8 @@ export class Home {
   }
 
   activityLink(event: ActivityEvent): (string | number)[] {
-    return event.type === 'note'
-      ? ['/people', event.person_id]
-      : ['/assessments', event.id];
+    if (event.type === 'note') return ['/people', event.person_id];
+    if (event.type === 'analyze_response') return ['/analyze-responses', event.id];
+    return ['/assessments', event.id];
   }
 }

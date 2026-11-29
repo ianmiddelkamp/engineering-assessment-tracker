@@ -40,6 +40,7 @@ class CalibrationLabelGenerator
     attrs = { competency_id: competency_id, polarity: polarity, body: sentence }
     if note_id
       AiCalibrationExample.upsert(attrs.merge(note_id: note_id), unique_by: :note_id)
+      AnalyzeResponseEvent.where(note_id: note_id).update_all(calibration_fired: true)
     else
       AiCalibrationExample.create!(attrs)
     end

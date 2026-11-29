@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -38,6 +38,7 @@ import { NoteValueRating } from '../shared/note-value-rating/note-value-rating';
 })
 export class AiAnalysis {
   private fb = inject(FormBuilder);
+  private router = inject(Router);
   private snackBar = inject(MatSnackBar);
   private aiService = inject(AiAnalysisService);
   private notesService = inject(NotesService);
@@ -52,6 +53,7 @@ export class AiAnalysis {
   addedPeopleNames = signal<Set<string>>(new Set());
   loading = signal(false);
   analysisError = signal<string | null>(null);
+  analyzeResponseId = signal<number | null>(null);
   savedNoteIds = signal<Set<number>>(new Set());
   valueRatings = signal<Map<number, number>>(new Map());
   calibratingIndices = signal<Set<number>>(new Set());
@@ -86,6 +88,7 @@ export class AiAnalysis {
 
     this.loading.set(true);
     this.analysisError.set(null);
+    this.analyzeResponseId.set(null);
     this.events.set([]);
     this.suggestedPeople.set([]);
     this.addedPeopleNames.set(new Set());
@@ -93,9 +96,12 @@ export class AiAnalysis {
     this.valueRatings.set(new Map());
     this.calibratingIndices.set(new Set());
 
-    this.aiService.analyze(content).subscribe({
-      next: ({ events, suggestedPeople }) => {
+    const { source_ref } = this.contentForm.getRawValue();
+    this.aiService.analyze(content, source_ref).subscribe({
+      next: ({ analyzeResponseId, events, suggestedPeople }) => {
         this.loading.set(false);
+        this.analyzeResponseId.set(analyzeResponseId);
+        this.router.navigate(['/analyze-responses', analyzeResponseId]);
         this.events.set(events);
         this.suggestedPeople.set(suggestedPeople);
         this.addedPeopleNames.set(new Set());
@@ -140,6 +146,7 @@ export class AiAnalysis {
         evidence_excerpt: event.evidence_excerpt,
         evidence_source_ref: this.contentForm.controls.source_ref.value.trim(),
         evidence_only: true,
+        analyze_response_event_id: event.analyze_response_event_id,
       })
       .subscribe({
         next: () => {
@@ -198,7 +205,7 @@ export class AiAnalysis {
       calibrating.add(index);
       this.calibratingIndices.set(calibrating);
 
-      this.aiService.calibrate(event.suggested_note_body, event.competency_name, polarity).subscribe({
+      this.aiService.calibrate(event.suggested_note_body, event.competency_name, polarity, event.analyze_response_event_id).subscribe({
         next: () => {
           const done = new Set(this.calibratingIndices());
           done.delete(index);

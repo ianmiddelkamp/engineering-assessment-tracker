@@ -6,6 +6,8 @@ import { NoteForm } from './people/note-form/note-form';
 import { NotesPage } from './notes/notes-page/notes-page';
 import { AssessmentForm } from './assessments/assessment-form/assessment-form';
 import { AiAnalysis } from './ai-analysis/ai-analysis';
+import { AnalyzeResponsesList } from './analyze-responses/analyze-responses-list/analyze-responses-list';
+import { AnalyzeResponseDetail } from './analyze-responses/analyze-response-detail/analyze-response-detail';
 import { Setup } from './setup/setup';
 import { setupGuard } from './setup/setup.guard';
 
@@ -19,4 +21,6 @@ export const routes: Routes = [
   { path: 'notes', component: NotesPage },
   { path: 'assessments/:id', component: AssessmentForm },
   { path: 'analyze', component: AiAnalysis },
+  { path: 'analyze-responses', component: AnalyzeResponsesList },
+  { path: 'analyze-responses/:id', component: AnalyzeResponseDetail },
 ];

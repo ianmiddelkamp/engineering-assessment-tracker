@@ -1,0 +1,64 @@
+<div class="header">
+  <div>
+    <h1>Analysis Review</h1>
+    @if (response(); as r) {
+      <p class="subtitle">{{ r.created_at | date:'medium' }}@if (r.source_ref) { · {{ r.source_ref }} }</p>
+    }
+  </div>
+  <a mat-button routerLink="/analyze-responses">← History</a>
+</div>
+
+@if (response(); as r) {
+  <div class="source-row">
+    <button mat-stroked-button (click)="showContent.set(!showContent())">
+      <mat-icon>{{ showContent() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      {{ showContent() ? 'Hide' : 'Show' }} source content
+    </button>
+  </div>
+  @if (showContent()) {
+    <mat-card class="content-card">
+      <pre class="content-body">{{ r.input_content }}</pre>
+    </mat-card>
+  }
+
+  <div class="events-header">
+    <h2>{{ r.events.length }} event{{ r.events.length === 1 ? '' : 's' }}</h2>
+  </div>
+
+  <div class="events">
+    @for (event of r.events; track event.id; let i = $index) {
+      <mat-card class="event-card" [class.saved]="isSaved(i)">
+        <div class="event-meta">
+          <span class="person-chip">{{ event.person_name }}</span>
+          <span class="competency-chip">{{ event.competency_name }}</span>
+          @if (event.occurred_on) {
+            <span class="event-date">{{ event.occurred_on }}</span>
+          }
+          @if (isSaved(i)) {
+            <span class="saved-badge"><mat-icon>check</mat-icon> Saved</span>
+          }
+        </div>
+        <p class="event-summary">{{ event.event_summary }}</p>
+        <blockquote class="suggested-note">{{ event.suggested_note_body }}</blockquote>
+        @if (event.evidence_excerpt) {
+          <blockquote class="evidence-excerpt">{{ event.evidence_excerpt }}</blockquote>
+        }
+        @if (!isPersonKnown(event.person_name)) {
+          <p class="unknown-person-hint">{{ event.person_name }} is not in your team — add them from the <a routerLink="/people">People</a> page first.</p>
+        } @else {
+          <app-note-value-rating
+            [rating]="valueRatings().get(i) ?? null"
+            [calibrating]="calibratingIndices().has(i)"
+            (ratingChange)="setValueRating(i, event, $event)"
+          />
+          @if (!isSaved(i)) {
+            <button mat-raised-button color="primary" (click)="saveNote(event, i)">
+              <mat-icon>note_add</mat-icon>
+              Save as note
+            </button>
+          }
+        }
+      </mat-card>
+    }
+  </div>
+}

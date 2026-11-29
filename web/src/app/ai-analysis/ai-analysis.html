@@ -47,6 +47,15 @@
   }
 </mat-card>
 
+@if (analyzeResponseId()) {
+  <div class="response-link">
+    <a mat-stroked-button [routerLink]="['/analyze-responses', analyzeResponseId()]">
+      <mat-icon>history</mat-icon>
+      View this analysis later
+    </a>
+  </div>
+}
+
 @if (suggestedPeople().length) {
   <div class="suggested-people-section">
     <h2>New people found</h2>

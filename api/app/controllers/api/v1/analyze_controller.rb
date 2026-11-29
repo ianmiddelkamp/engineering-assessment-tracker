@@ -1,6 +1,7 @@
 class Api::V1::AnalyzeController < Api::V1::BaseController
   def create
     content = params.require(:content)
+    source_ref = params[:source_ref].presence
     people = Person.order(:name)
     competencies = Competency.order(:display_order)
     calibration_examples = select_calibration_examples
@@ -9,9 +10,30 @@ class Api::V1::AnalyzeController < Api::V1::BaseController
 
     if result.error
       render json: { error: result.error }, status: :unprocessable_entity
-    else
-      render json: { events: result.events.map(&:to_h), suggested_people: result.suggested_people.map(&:to_h) }
+      return
     end
+
+    ar = AnalyzeResponse.create!(input_content: content, source_ref: source_ref)
+    event_records = result.events.map do |e|
+      ar.analyze_response_events.create!(
+        person_name: e.person_name,
+        competency_name: e.competency_name,
+        event_summary: e.event_summary,
+        suggested_note_body: e.suggested_note_body,
+        evidence_excerpt: e.evidence_excerpt,
+        occurred_on: e.occurred_on
+      )
+    end
+
+    events_json = result.events.each_with_index.map do |e, i|
+      e.to_h.merge(analyze_response_event_id: event_records[i].id)
+    end
+
+    render json: {
+      analyze_response_id: ar.id,
+      events: events_json,
+      suggested_people: result.suggested_people.map(&:to_h)
+    }
   end
 
   private

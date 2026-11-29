@@ -1,0 +1,26 @@
+<div class="header">
+  <div>
+    <h1>Analysis History</h1>
+    <p class="subtitle">Past AI analysis sessions.</p>
+  </div>
+  <a mat-button routerLink="/">← Home</a>
+</div>
+
+@if (!responses().length) {
+  <p class="empty">No analysis sessions yet. <a routerLink="/analyze">Run one now.</a></p>
+}
+
+<div class="list">
+  @for (r of responses(); track r.id) {
+    <mat-card class="response-card">
+      <div class="response-meta">
+        <span class="label">{{ label(r) }}</span>
+        <span class="counts">
+          {{ r.saved_count }} / {{ r.event_count }} saved
+        </span>
+      </div>
+      <div class="response-date">{{ r.created_at | date:'medium' : undefined }}</div>
+      <a mat-button color="primary" [routerLink]="['/analyze-responses', r.id]">Review →</a>
+    </mat-card>
+  }
+</div>

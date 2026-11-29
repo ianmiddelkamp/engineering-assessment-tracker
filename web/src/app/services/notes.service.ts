@@ -12,6 +12,7 @@ export interface NoteFormValue {
   evidence_excerpt?: string;
   evidence_source_ref?: string;
   evidence_only?: boolean;
+  analyze_response_event_id?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -33,7 +34,10 @@ export class NotesService {
   }
 
   create(personId: number, value: NoteFormValue): Observable<Note> {
-    return this.http.post<Note>(`${API_BASE_URL}/people/${personId}/notes`, { note: value });
+    const { analyze_response_event_id, ...noteAttrs } = value;
+    const body: Record<string, unknown> = { note: noteAttrs };
+    if (analyze_response_event_id != null) body['analyze_response_event_id'] = analyze_response_event_id;
+    return this.http.post<Note>(`${API_BASE_URL}/people/${personId}/notes`, body);
   }
 
   update(id: number, value: Partial<NoteFormValue>): Observable<Note> {

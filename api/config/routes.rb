@@ -28,6 +28,8 @@ Rails.application.routes.draw do
       resource :activity, only: [ :show ], controller: "activity"
       resource :analyze, only: [ :create ], controller: "analyze"
       resource :calibrate, only: [ :create ], controller: "calibrate"
+      resources :analyze_responses, only: [ :index, :show ]
+      resources :analyze_response_events, only: [ :update ]
     end
   end
 end

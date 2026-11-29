@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -53,6 +53,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_230000) do
     t.index ["note_id"], name: "index_ai_calibration_examples_on_note_id"
     t.index ["polarity", "created_at"], name: "index_ai_calibration_examples_on_polarity_and_created_at"
     t.check_constraint "polarity::text = ANY (ARRAY['strong'::character varying::text, 'weak'::character varying::text])", name: "ai_calibration_examples_polarity_check"
+  end
+
+  create_table "analyze_response_events", force: :cascade do |t|
+    t.bigint "analyze_response_id", null: false
+    t.bigint "note_id"
+    t.string "person_name", null: false
+    t.string "competency_name", null: false
+    t.text "event_summary", null: false
+    t.text "suggested_note_body", null: false
+    t.text "evidence_excerpt"
+    t.string "occurred_on"
+    t.integer "value_rating"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "calibration_fired", default: false, null: false
+    t.index ["analyze_response_id"], name: "index_analyze_response_events_on_analyze_response_id"
+    t.index ["note_id"], name: "index_analyze_response_events_on_note_id"
+  end
+
+  create_table "analyze_responses", force: :cascade do |t|
+    t.text "input_content", null: false
+    t.string "source_ref"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "assessment_ratings", force: :cascade do |t|
@@ -328,6 +352,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_230000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "ai_calibration_examples", "competencies"
   add_foreign_key "ai_calibration_examples", "notes"
+  add_foreign_key "analyze_response_events", "analyze_responses"
+  add_foreign_key "analyze_response_events", "notes"
   add_foreign_key "assessment_ratings", "assessments"
   add_foreign_key "assessment_ratings", "competencies"
   add_foreign_key "assessments", "levels"

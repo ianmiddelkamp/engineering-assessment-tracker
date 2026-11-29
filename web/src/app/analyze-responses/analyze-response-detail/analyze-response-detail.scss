@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+
+  h1 { margin: 0; }
+  .subtitle { margin: 4px 0 0; color: var(--mat-sys-on-surface-variant); }
+}
+
+.source-row {
+  margin-bottom: 16px;
+}
+
+.content-card {
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.content-body {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.875rem;
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.events-header {
+  margin: 24px 0 16px;
+  h2 { margin: 0; }
+}
+
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.event-card {
+  padding: 20px;
+  &.saved { border-left: 3px solid var(--mat-sys-primary); }
+}
+
+.event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.person-chip,
+.competency-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.person-chip {
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+.competency-chip {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.event-date {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.saved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--mat-sys-primary);
+  mat-icon { font-size: 16px; height: 16px; width: 16px; }
+}
+
+.skipped-badge {
+  font-size: 0.8rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.rating-badge {
+  font-size: 0.8rem;
+  color: var(--mat-sys-tertiary);
+  font-weight: 500;
+}
+
+.event-summary {
+  margin: 0 0 10px;
+  font-weight: 500;
+}
+
+.suggested-note {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-variant);
+  border-radius: 0 4px 4px 0;
+  font-style: italic;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.evidence-excerpt {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--mat-sys-primary);
+  border-radius: 0 4px 4px 0;
+  color: var(--mat-sys-on-surface-variant);
+}

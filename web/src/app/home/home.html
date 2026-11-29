@@ -55,6 +55,10 @@
     <mat-icon>auto_awesome</mat-icon>
     AI analysis
   </a>
+  <a mat-stroked-button routerLink="/analyze-responses">
+    <mat-icon>history</mat-icon>
+    Analysis history
+  </a>
 </div>
 
 <h2>Activity log</h2>
@@ -68,6 +72,11 @@
             <strong>{{ event.person_name }}</strong>
             @if (event.competency_name) { — {{ event.competency_name }} }
             : {{ event.body }}
+          </span>
+        } @else if (event.type === 'analyze_response') {
+          <mat-icon>auto_awesome</mat-icon>
+          <span class="activity-text">
+            AI analysis@if (event.source_ref) { — {{ event.source_ref }} }
           </span>
         } @else {
           <mat-icon>assignment</mat-icon>

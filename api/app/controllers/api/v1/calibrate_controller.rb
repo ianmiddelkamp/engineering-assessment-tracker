@@ -14,6 +14,11 @@ class Api::V1::CalibrateController < Api::V1::BaseController
       polarity: polarity
     )
 
+    if params[:analyze_response_event_id].present?
+      AnalyzeResponseEvent.where(id: params[:analyze_response_event_id])
+        .update_all(calibration_fired: true, value_rating: polarity == "strong" ? 5 : 1)
+    end
+
     head :ok
   rescue ArgumentError => e
     render json: { error: e.message }, status: :unprocessable_entity
