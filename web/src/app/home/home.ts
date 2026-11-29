@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -13,11 +12,11 @@ import { ActivityService } from '../services/activity.service';
 import { NotesService } from '../services/notes.service';
 import { PeopleService } from '../services/people.service';
 import { PersonAvatar } from '../shared/person-avatar/person-avatar';
+import { ActivityLogItem } from '../shared/activity-log-item/activity-log-item';
 
 @Component({
   selector: 'app-home',
   imports: [
-    DatePipe,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -26,6 +25,7 @@ import { PersonAvatar } from '../shared/person-avatar/person-avatar';
     MatIconModule,
     MatSelectModule,
     PersonAvatar,
+    ActivityLogItem,
   ],
   templateUrl: './home.html',
   styleUrl: './home.scss',
@@ -71,9 +71,4 @@ export class Home {
     this.router.navigate(['/people', personId, 'notes', 'new']);
   }
 
-  activityLink(event: ActivityEvent): (string | number)[] {
-    if (event.type === 'note') return ['/people', event.person_id];
-    if (event.type === 'analyze_response') return ['/analyze-responses', event.id];
-    return ['/assessments', event.id];
-  }
 }

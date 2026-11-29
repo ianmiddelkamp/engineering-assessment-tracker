@@ -1,0 +1,24 @@
+<div class="header">
+  <h1>Rubric</h1>
+  <a mat-button routerLink="/">← Home</a>
+</div>
+
+<p class="subtitle">All competencies and their level descriptors. Use ← → keys on each row to scroll through levels.</p>
+
+@for (competency of competencies(); track competency.id) {
+  <section class="competency-section">
+    <div class="competency-header">
+      <h2>{{ competency.name }}</h2>
+      @if (competency.description) {
+        <p class="competency-description">{{ competency.description }}</p>
+      }
+    </div>
+    @if (defaultLevelId() && levelOrderById().size) {
+      <app-competency-level-scroller
+        [competency]="competency"
+        [currentLevelId]="defaultLevelId()"
+        [levelOrderById]="levelOrderById()"
+      />
+    }
+  </section>
+}

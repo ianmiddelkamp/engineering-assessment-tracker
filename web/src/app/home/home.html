@@ -59,43 +59,17 @@
     <mat-icon>history</mat-icon>
     Analysis history
   </a>
+  <a mat-stroked-button routerLink="/rubric">
+    <mat-icon>menu_book</mat-icon>
+    Rubric
+  </a>
 </div>
 
 <h2>Activity log</h2>
 @if (activity().length) {
   <div class="activity-list">
     @for (event of activity(); track event.type + '-' + event.id) {
-      <a class="activity-row" [routerLink]="activityLink(event)">
-        @if (event.type === 'note') {
-          <app-person-avatar
-            [avatarUrl]="event.person_avatar_url"
-            [name]="event.person_name"
-            size="sm"
-          />
-          <span class="activity-text">
-            <strong>{{ event.person_name }}</strong>
-            @if (event.competency_name) { — {{ event.competency_name }} }
-            : {{ event.body }}
-          </span>
-        } @else if (event.type === 'analyze_response') {
-          <mat-icon>auto_awesome</mat-icon>
-          <span class="activity-text">
-            AI analysis@if (event.source_ref) { — {{ event.source_ref }} }
-          </span>
-        } @else {
-          <app-person-avatar
-            [avatarUrl]="event.person_avatar_url"
-            [name]="event.person_name"
-            size="sm"
-          />
-          <span class="activity-text">
-            <strong>{{ event.person_name }}</strong> —
-            {{ event.assessor_kind === 'self' ? 'self-assessment' : 'assessment' }}
-            for {{ event.period }} ({{ event.status }})
-          </span>
-        }
-        <span class="activity-at">{{ event.at | date: 'short' }}</span>
-      </a>
+      <app-activity-log-item [event]="event" />
     }
   </div>
 } @else {

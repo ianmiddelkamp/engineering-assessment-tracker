@@ -89,6 +89,19 @@
           }
         </div>
         <p class="event-summary">{{ event.event_summary }}</p>
+        @if (competencyByName(event.competency_name); as competency) {
+          <button mat-button class="rubric-toggle-btn" (click)="toggleScroller(i)">
+            <mat-icon>{{ expandedScrollerIndices().has(i) ? 'expand_less' : 'schema' }}</mat-icon>
+            {{ expandedScrollerIndices().has(i) ? 'Hide rubric' : 'View rubric' }}
+          </button>
+          @if (expandedScrollerIndices().has(i)) {
+            <app-competency-level-scroller
+              [competency]="competency"
+              [currentLevelId]="levelIdForPerson(event.person_name)"
+              [levelOrderById]="levelOrderById()"
+            />
+          }
+        }
         <blockquote class="suggested-note">{{ event.suggested_note_body }}</blockquote>
         @if (event.evidence_excerpt) {
           <blockquote class="evidence-excerpt">{{ event.evidence_excerpt }}</blockquote>

@@ -33,7 +33,7 @@
       <h2>{{ rating.competency_name }}</h2>
 
       @if (competencyById(rating.competency_id); as competency) {
-        <app-rubric-level-range
+        <app-competency-level-scroller
           [competency]="competency"
           [currentLevelId]="a.level_id"
           [levelOrderById]="levelOrderById()"

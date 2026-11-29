@@ -1,0 +1,22 @@
+<div
+  class="scroller"
+  tabindex="0"
+  aria-label="Level rubric — use left/right arrow keys to navigate"
+  (focus)="focusedIndex.set(descriptors().findIndex(d => d.isCurrent))"
+  (blur)="focusedIndex.set(-1)"
+>
+  <div class="track" #track>
+    @for (d of descriptors(); track d.id; let i = $index) {
+      <div
+        class="level-card"
+        [class.current]="d.isCurrent"
+        [class.focused]="focusedIndex() === i"
+        [attr.aria-current]="d.isCurrent ? 'true' : null"
+      >
+        <span class="level-name">{{ d.level_name }}</span>
+        <p class="behavior">{{ d.behavior_text }}</p>
+      </div>
+    }
+  </div>
+  <div class="keyboard-hint">← → to navigate</div>
+</div>
