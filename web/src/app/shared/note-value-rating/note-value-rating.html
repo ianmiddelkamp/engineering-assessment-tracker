@@ -13,3 +13,6 @@
   }
 </div>
 <span class="rating-value">{{ rating() === null ? 'Not rated' : rating() + ' / 5' }}</span>
+@if (calibrating) {
+  <span class="calibrating">Calibrating example…</span>
+}

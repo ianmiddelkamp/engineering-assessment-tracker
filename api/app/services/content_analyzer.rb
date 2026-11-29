@@ -1,10 +1,12 @@
 class ContentAnalyzer
-  Result = Data.define(:events, :error)
+  Result = Data.define(:events, :suggested_people, :error)
   Event = Data.define(:person_name, :competency_name, :event_summary, :suggested_note_body, :evidence_excerpt, :occurred_on)
+  SuggestedPerson = Data.define(:name)
 
-  def initialize(people:, competencies:)
+  def initialize(people:, competencies:, calibration_examples: [])
     @people = people
     @competencies = competencies
+    @calibration_examples = calibration_examples
     @client = Anthropic::Client.new
   end
 
@@ -19,6 +21,7 @@ class ContentAnalyzer
     if response.stop_reason.to_s == "max_tokens"
       return Result.new(
         events: [],
+        suggested_people: [],
         error: "Claude's response was cut off before it could finish formatting the events. Try analyzing a shorter section of content."
       )
     end
@@ -37,14 +40,18 @@ class ContentAnalyzer
         occurred_on: e["occurred_on"].presence || fallback_date || ""
       )
     end
-    Result.new(events: events, error: nil)
+    suggested_people = (parsed["suggested_people"] || []).map do |p|
+      SuggestedPerson.new(name: p["name"] || "")
+    end.reject { |p| p.name.blank? }
+    Result.new(events: events, suggested_people: suggested_people, error: nil)
   rescue JSON::ParserError => e
     Result.new(
       events: [],
+      suggested_people: [],
       error: "Claude returned an incomplete or invalid response (#{e.message}). Try analyzing a shorter section of content."
     )
   rescue => e
-    Result.new(events: [], error: e.message)
+    Result.new(events: [], suggested_people: [], error: e.message)
   end
 
   private
@@ -71,6 +78,21 @@ class ContentAnalyzer
     nil
   end
 
+  def calibration_section
+    return "" if @calibration_examples.empty?
+
+    lines = @calibration_examples.map do |ex|
+      icon = ex.polarity == "strong" ? "✓ STRONG" : "✗ WEAK"
+      "#{icon} (#{ex.competency.name}): \"#{ex.body}\""
+    end
+
+    <<~SECTION
+      Calibration examples — these show the quality bar for this team:
+      #{lines.join("\n")}
+
+    SECTION
+  end
+
   def system_prompt
     people_list = @people.map { |p| "- #{p.name}" }.join("\n")
     competency_list = @competencies.map { |c| "- **#{c.name}**: #{c.description}" }.join("\n")
@@ -84,11 +106,14 @@ class ContentAnalyzer
       Competencies to look for:
       #{competency_list}
 
-      The user will give you raw content — Slack threads, meeting notes, PR descriptions, emails, 1:1 notes, etc.
+      #{calibration_section}The user will give you raw content — Slack threads, meeting notes, PR descriptions, emails, 1:1 notes, etc.
 
       Your job: find concrete, observable events that demonstrate a competency. For each one:
 
-      1. **Who it's about** — match to the closest person in the list above. People may appear by first name, nickname, @handle, or initials. Use your best judgment. If you genuinely cannot attribute the event to anyone in the list, skip it.
+      1. **Who it's about** — match to the closest person in the known people list above. People may appear by first name, nickname, @handle, or initials. Use your best judgment.
+         - If the person clearly matches someone in the list, use their exact name from the list.
+         - If the person appears in the content but is NOT in the known list, still capture the event using their name as it appears in the content, and add them to `suggested_people`.
+         - If you cannot attribute the event to any specific person, skip it.
       2. **Which competency** — pick the best match from the list. Use the exact name.
       3. **A one-sentence summary** of what happened.
       4. **A suggested note body** — 1–3 sentences, concrete and factual, written as a note a manager would keep. Do not speculate beyond what the content says.
@@ -101,17 +126,20 @@ class ContentAnalyzer
       {
         "events": [
           {
-            "person_name": "name as it appears in the people list",
+            "person_name": "exact name from the known list, or name as it appears in content for unknown people",
             "competency_name": "exact competency name",
             "event_summary": "one-sentence summary",
             "suggested_note_body": "concrete note text",
             "evidence_excerpt": "short, exact quote from the source",
             "occurred_on": "YYYY-MM-DD or empty string"
           }
+        ],
+        "suggested_people": [
+          { "name": "name as it appears in the content" }
         ]
       }
 
-      If truly no competency events can be found, return { "events": [] }.
+      If truly no competency events can be found, return { "events": [], "suggested_people": [] }.
     PROMPT
   end
 end

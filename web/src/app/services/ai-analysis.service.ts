@@ -13,13 +13,30 @@ export interface CompetencyEvent {
   occurred_on: string;
 }
 
+export interface SuggestedPerson {
+  name: string;
+}
+
+export interface AnalysisResult {
+  events: CompetencyEvent[];
+  suggestedPeople: SuggestedPerson[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class AiAnalysisService {
   private http = inject(HttpClient);
 
-  analyze(content: string): Observable<CompetencyEvent[]> {
+  analyze(content: string): Observable<AnalysisResult> {
     return this.http
-      .post<{ events: CompetencyEvent[] }>(`${API_BASE_URL}/analyze`, { content })
-      .pipe(map((r) => r.events));
+      .post<{ events: CompetencyEvent[]; suggested_people: SuggestedPerson[] }>(`${API_BASE_URL}/analyze`, { content })
+      .pipe(map((r) => ({ events: r.events, suggestedPeople: r.suggested_people })));
+  }
+
+  calibrate(body: string, competencyName: string, polarity: 'strong' | 'weak'): Observable<void> {
+    return this.http.post<void>(`${API_BASE_URL}/calibrate`, {
+      body,
+      competency_name: competencyName,
+      polarity,
+    });
   }
 }

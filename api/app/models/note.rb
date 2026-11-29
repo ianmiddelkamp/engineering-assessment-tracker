@@ -7,6 +7,8 @@ class Note < ApplicationRecord
   validates :occurred_on, presence: true
   validates :value_rating, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 5 }, allow_nil: true
 
+  after_save :sync_calibration_example, if: :saved_change_to_value_rating?
+
   scope :active, -> { where(archived: false) }
   scope :archived, -> { where(archived: true) }
 
@@ -16,5 +18,15 @@ class Note < ApplicationRecord
 
   def unarchive!
     update!(archived: false)
+  end
+
+  private
+
+  def sync_calibration_example
+    if [ 1, 5 ].include?(value_rating)
+      GenerateCalibrationExampleJob.perform_later(id)
+    else
+      AiCalibrationExample.where(note_id: id).delete_all
+    end
   end
 end

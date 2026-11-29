@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,10 +7,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Person } from '../models/person';
-import { Competency } from '../models/rubric';
-import { AiAnalysisService, CompetencyEvent } from '../services/ai-analysis.service';
+import { Competency, Level } from '../models/rubric';
+import { AiAnalysisService, CompetencyEvent, SuggestedPerson } from '../services/ai-analysis.service';
 import { NotesService } from '../services/notes.service';
 import { PeopleService } from '../services/people.service';
 import { RubricService } from '../services/rubric.service';
@@ -27,6 +29,8 @@ import { NoteValueRating } from '../shared/note-value-rating/note-value-rating';
     MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
+    MatDividerModule,
+    MatSelectModule,
     NoteValueRating,
   ],
   templateUrl: './ai-analysis.html',
@@ -42,11 +46,18 @@ export class AiAnalysis {
 
   people = signal<Person[]>([]);
   competencies = signal<Competency[]>([]);
+  levels = signal<Level[]>([]);
   events = signal<CompetencyEvent[]>([]);
+  suggestedPeople = signal<SuggestedPerson[]>([]);
+  addedPeopleNames = signal<Set<string>>(new Set());
   loading = signal(false);
   analysisError = signal<string | null>(null);
   savedNoteIds = signal<Set<number>>(new Set());
   valueRatings = signal<Map<number, number>>(new Map());
+  calibratingIndices = signal<Set<number>>(new Set());
+  addPersonForms = signal<Record<string, import('@angular/forms').FormGroup>>({});
+
+  knownNames = computed(() => new Set(this.people().map((p) => p.name.toLowerCase())));
 
   contentForm = this.fb.nonNullable.group({
     content: ['', Validators.required],
@@ -56,6 +67,7 @@ export class AiAnalysis {
   constructor() {
     this.peopleService.list().subscribe((p) => this.people.set(p));
     this.rubricService.getCompetencies().subscribe((c) => this.competencies.set(c));
+    this.rubricService.getLevels().subscribe((l) => this.levels.set(l));
   }
 
   onFileSelected(event: Event): void {
@@ -75,15 +87,27 @@ export class AiAnalysis {
     this.loading.set(true);
     this.analysisError.set(null);
     this.events.set([]);
+    this.suggestedPeople.set([]);
+    this.addedPeopleNames.set(new Set());
     this.savedNoteIds.set(new Set());
     this.valueRatings.set(new Map());
+    this.calibratingIndices.set(new Set());
 
     this.aiService.analyze(content).subscribe({
-      next: (events) => {
+      next: ({ events, suggestedPeople }) => {
         this.loading.set(false);
         this.events.set(events);
+        this.suggestedPeople.set(suggestedPeople);
+        this.addedPeopleNames.set(new Set());
         this.valueRatings.set(new Map());
-        if (events.length === 0) {
+        const forms: Record<string, import('@angular/forms').FormGroup> = {};
+        suggestedPeople.forEach((p) => {
+          forms[p.name] = this.fb.group({
+            current_level_id: [null as number | null, Validators.required],
+          });
+        });
+        this.addPersonForms.set(forms);
+        if (events.length === 0 && suggestedPeople.length === 0) {
           this.snackBar.open('No competency events found in this content.', 'Dismiss', { duration: 4000 });
         }
       },
@@ -130,6 +154,28 @@ export class AiAnalysis {
       });
   }
 
+  isPersonKnown(personName: string): boolean {
+    return this.knownNames().has(personName.toLowerCase()) || this.addedPeopleNames().has(personName.toLowerCase());
+  }
+
+  levelIdControlFor(name: string) {
+    return (this.addPersonForms()[name])?.controls['current_level_id'] as import('@angular/forms').FormControl<number | null> | undefined;
+  }
+
+  addPerson(suggested: SuggestedPerson): void {
+    const form = this.addPersonForms()[suggested.name];
+    if (!form || form.invalid) return;
+    const levelId = form.getRawValue().current_level_id!;
+    this.peopleService
+      .create({ name: suggested.name, current_level_id: levelId })
+      .subscribe((person) => {
+        this.people.update((p) => [...p, person]);
+        const updated = new Set(this.addedPeopleNames());
+        updated.add(suggested.name.toLowerCase());
+        this.addedPeopleNames.set(updated);
+      });
+  }
+
   isSaved(index: number): boolean {
     return this.savedNoteIds().has(index);
   }
@@ -142,5 +188,28 @@ export class AiAnalysis {
       updated.set(index, rating);
     }
     this.valueRatings.set(updated);
+
+    if (rating === 1 || rating === 5) {
+      const event = this.events()[index];
+      if (!event) return;
+      const polarity: 'strong' | 'weak' = rating === 5 ? 'strong' : 'weak';
+
+      const calibrating = new Set(this.calibratingIndices());
+      calibrating.add(index);
+      this.calibratingIndices.set(calibrating);
+
+      this.aiService.calibrate(event.suggested_note_body, event.competency_name, polarity).subscribe({
+        next: () => {
+          const done = new Set(this.calibratingIndices());
+          done.delete(index);
+          this.calibratingIndices.set(done);
+        },
+        error: () => {
+          const done = new Set(this.calibratingIndices());
+          done.delete(index);
+          this.calibratingIndices.set(done);
+        },
+      });
+    }
   }
 }

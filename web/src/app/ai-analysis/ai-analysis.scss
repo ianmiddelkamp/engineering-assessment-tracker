@@ -123,3 +123,56 @@
   border-radius: 0 4px 4px 0;
   color: var(--mat-sys-on-surface-variant);
 }
+
+.suggested-people-section {
+  margin: 32px 0 16px;
+
+  h2 { margin: 0; }
+  .hint { margin: 4px 0 0 ; color: var(--mat-sys-on-surface-variant); }
+}
+
+.suggested-people {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.suggested-person-card {
+  padding: 16px 20px;
+}
+
+.person-add-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .person-name {
+    font-weight: 500;
+    min-width: 120px;
+  }
+
+  .level-field {
+    flex: 1;
+    min-width: 140px;
+    max-width: 200px;
+    margin-bottom: -1.25em;
+  }
+}
+
+.person-added {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mat-sys-primary);
+
+  mat-icon { font-size: 20px; height: 20px; width: 20px; }
+}
+
+.unknown-person-hint {
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface-variant);
+  font-style: italic;
+  margin: 0;
+}
