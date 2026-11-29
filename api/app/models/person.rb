@@ -6,5 +6,9 @@ class Person < ApplicationRecord
   has_many :assessments, dependent: :destroy
   has_one_attached :avatar
 
-  validates :name, presence: true
+  validates :first_name, presence: true
+
+  def name
+    "#{first_name} #{last_name}".strip
+  end
 end
