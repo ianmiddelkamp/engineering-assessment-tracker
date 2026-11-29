@@ -29,8 +29,14 @@ reviewing notes instead of reconstructing memory from scratch.
   "2026"). Rates every competency on a 4-point scale (No basis to judge / Approaching / Meeting /
   Exceeding) against the rubric text for that person's level, with a written example per rating.
   Self-assessments also get a "looking ahead" section. Assessments can be finalized or archived.
-- **Activity feed** — a merged, recency-sorted view of recent notes and assessment activity across
-  everyone, shown on the home page.
+- **Activity feed** — a merged, recency-sorted view of recent notes, assessments, and AI analysis
+  sessions across everyone, shown on the home page.
+- **AI calibration** — when a note is rated 1 or 5 stars, a secondary Haiku call generates a
+  one-sentence calibration label (why it's strong or weak evidence) stored in
+  `ai_calibration_examples`. Future analysis runs inject the most recent paired strong/weak
+  examples per competency into the system prompt, giving Claude a concrete quality bar to work
+  against. Calibration is tied to the event record so it fires at most once per event and resets
+  if the rating changes.
 
 ## Running it
 
@@ -57,15 +63,20 @@ docker compose up -d --force-recreate api
 ### AI analysis
 
 Open **AI analysis** from the home page to paste meeting notes, chat transcripts, or other text,
-or upload a text-based file. You can also provide an optional source URL. The analyzer suggests
-competency events, note text, a supporting excerpt, and an event date. It checks transcript
-headers and timestamps for dates; if Claude's response omits a date, the API tries the source
-header before leaving it blank.
+or upload a text-based file. You can also provide an optional source URL. After analysis, you are
+taken to the response review page automatically.
 
-Review the suggested event, optionally rate its value from 1–5 stars, and choose **Save as note**.
-The suggested note text is saved as the note body; only the source excerpt and optional URL are
-attached as evidence. If an analysis response is incomplete or invalid, the page displays an
-error and recommends trying a shorter section of content.
+The analyzer (Claude Opus) finds competency events and returns them with note text, a supporting
+excerpt, and an event date. It also surfaces people found in the content who aren't yet in your
+team — you can add them directly from the review page before saving their events.
+
+On the review page, rate each event from 1–5 stars and choose **Save as note**. Rating 1 or 5
+triggers a calibration label (via Claude Haiku) that is stored and injected into future analyses.
+Events and their outcomes (saved note, rating, calibration status) are persisted so you can come
+back and finish reviewing later. All past sessions are listed under **Analysis history**.
+
+If an analysis response is incomplete or invalid, the page displays an error and recommends trying
+a shorter section of content.
 
 ### Database setup
 
@@ -82,9 +93,9 @@ docker compose exec api bin/rails db:migrate
 ```
 
 `db:seed` loads competencies/levels/descriptors/examples from a rubric YAML file (see "Rubric
-content" below) and creates a `Person` record flagged `is_self` for your own self-assessments.
-Re-running the rubric loader (`bin/rails rubric:seed`) is safe — it's idempotent, so it's fine to
-rerun after editing the rubric.
+content" below). On first run, the web app will redirect to a setup screen where you create your
+own person record (`is_self: true`). Re-running the rubric loader (`bin/rails rubric:seed`) is
+safe — it's idempotent, so it's fine to rerun after editing the rubric.
 
 ### Rubric content
 
@@ -118,21 +129,26 @@ docker compose exec web npx ng test --watch=false
 ```
 api/              Rails API
   app/models/          Competency, Level, RubricDescriptor, RubricExample, Person, Evidence,
-                        Note, Assessment, AssessmentRating, NoteSuggestion
+                        Note, Assessment, AssessmentRating, NoteSuggestion,
+                        AiCalibrationExample, AnalyzeResponse, AnalyzeResponseEvent
   app/controllers/api/v1/   JSON API, namespaced under /api/v1
-  app/services/         ContentAnalyzer (AI event extraction), RubricSeeder (loads rubric YAML),
+  app/services/         ContentAnalyzer (AI event extraction), CalibrationLabelGenerator
+                        (AI calibration labels), RubricSeeder (loads rubric YAML),
                         AssessmentExporter (markdown export)
+  app/jobs/             GenerateCalibrationExampleJob (enqueued on 1/5-star note saves)
   app/serializers/       Small shared JSON shaping (EvidenceSerializer)
 
 web/              Angular app
   src/app/home/              Home page: advocacy prompt, activity feed, quick actions
-  src/app/ai-analysis/       AI event analysis and note creation
+  src/app/setup/             First-run setup screen (creates is_self person)
+  src/app/ai-analysis/       AI event analysis
+  src/app/analyze-responses/ Analysis history list and interactive review/save page
   src/app/people/            People list, person detail, note add/edit form
   src/app/notes/             Global notes page
   src/app/assessments/       Assessment rating form
   src/app/rubric/            Shared rubric-level-range display component
   src/app/shared/            Confirmation dialog, markdown rendering, evidence list item,
-                             note value rating
+                             note value rating (with calibrating indicator)
   src/app/services/          One HTTP service per API resource
 
 knowledge_base/   Rubric YAML — sample_rubric.yml (committed) and rubric.local.yml (gitignored,
@@ -158,3 +174,9 @@ knowledge_base/   Rubric YAML — sample_rubric.yml (committed) and rubric.local
 - **AI analysis creates notes from events.** The event's suggested note body becomes the note;
   its quoted source excerpt and optional URL are kept as evidence rather than duplicating the note
   body as another evidence item.
+- **Analysis sessions are persisted.** Every analysis run is saved as an `AnalyzeResponse` with
+  its events as `AnalyzeResponseEvents`. You can return to a session later to rate and save events
+  you skipped the first time.
+- **First run redirects to setup.** There's no seeded "Me" person — a route guard checks for an
+  `is_self` person on the home route and redirects to `/setup` if none exists. The setup form
+  creates your own person record with `is_self: true`.
