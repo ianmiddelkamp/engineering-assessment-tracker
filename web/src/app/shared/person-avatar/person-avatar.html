@@ -1,0 +1,18 @@
+@if (avatarUrl()) {
+  <img
+    class="avatar"
+    [class]="'size-' + size()"
+    [src]="avatarUrl()!"
+    [alt]="name()"
+  />
+} @else {
+  <div
+    class="avatar initials"
+    [class]="'size-' + size()"
+    [style.background]="bg()"
+    [style.color]="fg()"
+    [attr.aria-label]="name()"
+  >
+    {{ initials() }}
+  </div>
+}
