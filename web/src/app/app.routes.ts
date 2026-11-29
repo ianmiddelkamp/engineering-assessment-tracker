@@ -6,9 +6,12 @@ import { NoteForm } from './people/note-form/note-form';
 import { NotesPage } from './notes/notes-page/notes-page';
 import { AssessmentForm } from './assessments/assessment-form/assessment-form';
 import { AiAnalysis } from './ai-analysis/ai-analysis';
+import { Setup } from './setup/setup';
+import { setupGuard } from './setup/setup.guard';
 
 export const routes: Routes = [
-  { path: '', component: Home },
+  { path: '', component: Home, canActivate: [setupGuard] },
+  { path: 'setup', component: Setup },
   { path: 'people', component: PeopleList },
   { path: 'people/:id', component: PersonDetail },
   { path: 'people/:id/notes/new', component: NoteForm },

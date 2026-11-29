@@ -8,6 +8,7 @@ export interface PersonFormValue {
   name: string;
   current_level_id: number;
   title?: string | null;
+  is_self?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

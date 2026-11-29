@@ -1,0 +1,29 @@
+<mat-card class="setup-card">
+  <h1>Welcome</h1>
+  <p>Tell us who you are so the app can track your self-advocacy notes and self-assessments.</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <mat-form-field appearance="outline">
+      <mat-label>Your name</mat-label>
+      <input matInput formControlName="name" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Your current level</mat-label>
+      <mat-select formControlName="current_level_id">
+        @for (level of levels(); track level.id) {
+          <mat-option [value]="level.id">{{ level.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Title (optional)</mat-label>
+      <input matInput formControlName="title" />
+    </mat-form-field>
+
+    <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+      Get started
+    </button>
+  </form>
+</mat-card>

@@ -9,9 +9,3 @@
 #   end
 
 RubricSeeder.new.call
-
-Person.find_or_create_by!(is_self: true) do |person|
-  person.name = "Me"
-  person.current_level = Level.find_by!(name: "SWE2")
-  person.active = true
-end
