@@ -14,6 +14,8 @@ export interface AnalyzeResponseSummary {
 export interface AnalyzeResponseEventDetail {
   id: number;
   person_name: string;
+  person_avatar_url: string | null;
+  person_name_parts: { first_name: string; last_name: string };
   competency_name: string;
   event_summary: string;
   suggested_note_body: string;

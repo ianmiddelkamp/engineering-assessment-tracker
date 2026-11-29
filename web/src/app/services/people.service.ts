@@ -5,9 +5,11 @@ import { API_BASE_URL } from '../api-base-url';
 import { Person } from '../models/person';
 
 export interface PersonFormValue {
-  name: string;
+  first_name: string;
+  last_name: string;
   current_level_id: number;
   title?: string | null;
+  avatar_url?: string | null;
   is_self?: boolean;
 }
 

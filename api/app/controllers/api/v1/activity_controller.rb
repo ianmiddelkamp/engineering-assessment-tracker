@@ -5,12 +5,13 @@ class Api::V1::ActivityController < Api::V1::BaseController
   LIMIT = 20
 
   def show
-    note_events = Note.active.includes(:person, :competency).order(created_at: :desc).limit(LIMIT).map do |note|
+    note_events = Note.active.includes(person: { avatar_attachment: :blob }, competency: nil).order(created_at: :desc).limit(LIMIT).map do |note|
       {
         type: "note",
         id: note.id,
         person_id: note.person_id,
         person_name: note.person.name,
+        person_avatar_url: avatar_url_for(note.person),
         competency_name: note.competency&.name,
         body: note.body,
         occurred_on: note.occurred_on,
@@ -18,12 +19,13 @@ class Api::V1::ActivityController < Api::V1::BaseController
       }
     end
 
-    assessment_events = Assessment.not_archived.includes(:person).order(created_at: :desc).limit(LIMIT).map do |assessment|
+    assessment_events = Assessment.not_archived.includes(person: { avatar_attachment: :blob }).order(created_at: :desc).limit(LIMIT).map do |assessment|
       {
         type: "assessment",
         id: assessment.id,
         person_id: assessment.person_id,
         person_name: assessment.person.name,
+        person_avatar_url: avatar_url_for(assessment.person),
         assessor_kind: assessment.assessor_kind,
         period: assessment.period,
         status: assessment.status,

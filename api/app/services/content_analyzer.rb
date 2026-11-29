@@ -115,7 +115,7 @@ class ContentAnalyzer
          - If the person appears in the content but is NOT in the known list, still capture the event using their name as it appears in the content, and add them to `suggested_people`.
          - If you cannot attribute the event to any specific person, skip it.
       2. **Which competency** — pick the best match from the list. Use the exact name.
-      3. **A one-sentence summary** of what happened.
+      3. **A short headline** (5–8 words) naming the competency behaviour — e.g. "Clarified conflicting spec requirements" or "Unblocked team on deploy issue". No subject, no full sentence.
       4. **A suggested note body** — 1–3 sentences, concrete and factual, written as a note a manager would keep. Do not speculate beyond what the content says.
       5. **A short evidence excerpt** — quote the exact words from the source content that support the event. Do not paraphrase or invent text. If no useful excerpt exists, use an empty string.
       6. **A date** for when the event occurred, in ISO format YYYY-MM-DD. Check the content header, meeting date, message timestamps, and surrounding context. For transcript-style input, use the transcript date for events with timestamps. If the year is omitted, use #{Date.current.year}. Never use the analysis date or today's date unless the source itself says the event happened today. Use an empty string only if no source date can be determined.
@@ -128,7 +128,7 @@ class ContentAnalyzer
           {
             "person_name": "exact name from the known list, or name as it appears in content for unknown people",
             "competency_name": "exact competency name",
-            "event_summary": "one-sentence summary",
+            "event_summary": "short headline, 5–8 words, no subject",
             "suggested_note_body": "concrete note text",
             "evidence_excerpt": "short, exact quote from the source",
             "occurred_on": "YYYY-MM-DD or empty string"

@@ -34,6 +34,90 @@
   overflow-y: auto;
 }
 
+.suggested-people-section {
+  margin: 24px 0;
+  .hint { color: var(--mat-sys-on-surface-variant); margin: 4px 0 12px; }
+}
+
+.suggested-people {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.suggested-person-card {
+  padding: 12px 16px;
+}
+
+.person-add-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .person-name { font-weight: 500; flex: 1; }
+  .level-field { width: 160px; }
+}
+
+.person-added {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mat-sys-primary);
+}
+
+.edit-person-card {
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.edit-person-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.edit-person-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.edit-person-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.avatar-section {
+  margin: 8px 0;
+}
+
+.file-upload-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--mat-sys-outline, #ccc);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+
+  &:hover { background: var(--mat-sys-surface-variant, #f5f5f5); }
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}
+
+.edit-person-btn {
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  opacity: 0.5;
+  &:hover { opacity: 1; }
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+
 .events-header {
   margin: 24px 0 16px;
   h2 { margin: 0; }
