@@ -16,10 +16,11 @@ import { RubricService } from '../../services/rubric.service';
 import { NoteValueRating } from '../../shared/note-value-rating/note-value-rating';
 import { PersonAvatar } from '../../shared/person-avatar/person-avatar';
 import { PersonForm, PersonFormValue } from '../../shared/person-form/person-form';
+import { CompetencyLevelScroller } from '../../shared/competency-level-scroller/competency-level-scroller';
 
 @Component({
   selector: 'app-analyze-response-detail',
-  imports: [RouterLink, DatePipe, MatButtonModule, MatCardModule, MatIconModule, MatTooltipModule, NoteValueRating, PersonAvatar, PersonForm],
+  imports: [RouterLink, DatePipe, MatButtonModule, MatCardModule, MatIconModule, MatTooltipModule, NoteValueRating, PersonAvatar, PersonForm, CompetencyLevelScroller],
   templateUrl: './analyze-response-detail.html',
   styleUrl: './analyze-response-detail.scss',
 })
@@ -36,6 +37,8 @@ export class AnalyzeResponseDetail {
   people = signal<Person[]>([]);
   competencies = signal<Competency[]>([]);
   levels = signal<Level[]>([]);
+  levelOrderById = signal<Map<number, number>>(new Map());
+  expandedScrollerIndices = signal<Set<number>>(new Set());
   showContent = signal(false);
   addedPeopleNames = signal<Set<string>>(new Set());
   editingPerson = signal<Person | null>(null);
@@ -64,7 +67,10 @@ export class AnalyzeResponseDetail {
 
   constructor() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.rubricService.getLevels().subscribe((levels) => this.levels.set(levels));
+    this.rubricService.getLevels().subscribe((levels) => {
+      this.levels.set(levels);
+      this.levelOrderById.set(new Map(levels.map((l) => [l.id, l.display_order])));
+    });
     this.service.get(id).subscribe((r) => {
       this.response.set(r);
       const ratings = new Map<number, number>();
@@ -119,6 +125,21 @@ export class AnalyzeResponseDetail {
     } else {
       base.subscribe(finish);
     }
+  }
+
+  competencyByName(name: string): Competency | null {
+    return this.competencies().find((c) => c.name.toLowerCase() === name.toLowerCase()) ?? null;
+  }
+
+  levelIdForPerson(personName: string): number {
+    const p = this.personByName(personName);
+    return p?.current_level_id ?? (this.levels()[0]?.id ?? 0);
+  }
+
+  toggleScroller(index: number): void {
+    const s = new Set(this.expandedScrollerIndices());
+    s.has(index) ? s.delete(index) : s.add(index);
+    this.expandedScrollerIndices.set(s);
   }
 
   isPersonKnown(personName: string): boolean {

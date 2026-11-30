@@ -12,7 +12,7 @@ import { debounceTime, Subject } from 'rxjs';
 import { Assessment, AssessmentRating, Rating, RATING_LABELS } from '../../models/assessment';
 import { Competency } from '../../models/rubric';
 import { Note, Person } from '../../models/person';
-import { RubricLevelRange } from '../../rubric/rubric-level-range/rubric-level-range';
+import { CompetencyLevelScroller } from '../../shared/competency-level-scroller/competency-level-scroller';
 import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dialog.service';
 import { AssessmentsService } from '../../services/assessments.service';
 import { NotesService } from '../../services/notes.service';
@@ -31,7 +31,7 @@ import { RubricService } from '../../services/rubric.service';
     MatIconModule,
     MatInputModule,
     MatRadioModule,
-    RubricLevelRange,
+    CompetencyLevelScroller,
   ],
   templateUrl: './assessment-form.html',
   styleUrl: './assessment-form.scss',

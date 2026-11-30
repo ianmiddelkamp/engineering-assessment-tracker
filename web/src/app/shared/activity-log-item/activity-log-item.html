@@ -1,0 +1,34 @@
+@if (event(); as e) {
+  <a class="activity-row" [routerLink]="link(e)">
+    @if (e.type === 'note') {
+      <app-person-avatar [avatarUrl]="e.person_avatar_url" [name]="e.person_name" size="sm" />
+      <span class="activity-body">
+        <span class="activity-primary">
+          <strong>{{ e.person_name }}</strong>
+          @if (e.competency_name) {
+            <span class="competency-badge">{{ e.competency_name }}</span>
+          }
+        </span>
+        <span class="activity-excerpt">{{ e.body }}</span>
+      </span>
+    } @else if (e.type === 'analyze_response') {
+      <span class="activity-icon-wrap"><mat-icon>auto_awesome</mat-icon></span>
+      <span class="activity-body">
+        <span class="activity-primary">AI analysis</span>
+        @if (e.source_ref) {
+          <span class="activity-excerpt">{{ e.source_ref }}</span>
+        }
+      </span>
+    } @else {
+      <app-person-avatar [avatarUrl]="e.person_avatar_url" [name]="e.person_name" size="sm" />
+      <span class="activity-body">
+        <span class="activity-primary">
+          <strong>{{ e.person_name }}</strong>
+          <span class="competency-badge">{{ e.assessor_kind === 'self' ? 'Self-assessment' : 'Assessment' }}</span>
+        </span>
+        <span class="activity-excerpt">{{ e.period }} · {{ e.status }}</span>
+      </span>
+    }
+    <span class="activity-at">{{ e.at | date: 'short' }}</span>
+  </a>
+}

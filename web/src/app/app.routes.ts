@@ -10,6 +10,7 @@ import { AnalyzeResponsesList } from './analyze-responses/analyze-responses-list
 import { AnalyzeResponseDetail } from './analyze-responses/analyze-response-detail/analyze-response-detail';
 import { Setup } from './setup/setup';
 import { setupGuard } from './setup/setup.guard';
+import { RubricPage } from './rubric/rubric-page/rubric-page';
 
 export const routes: Routes = [
   { path: '', component: Home, canActivate: [setupGuard] },
@@ -23,4 +24,5 @@ export const routes: Routes = [
   { path: 'analyze', component: AiAnalysis },
   { path: 'analyze-responses', component: AnalyzeResponsesList },
   { path: 'analyze-responses/:id', component: AnalyzeResponseDetail },
+  { path: 'rubric', component: RubricPage },
 ];

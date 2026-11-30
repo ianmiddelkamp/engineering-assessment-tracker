@@ -20,7 +20,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Evidence } from '../../models/evidence';
 import { Competency } from '../../models/rubric';
 import { Note, Person } from '../../models/person';
-import { RubricLevelRange } from '../../rubric/rubric-level-range/rubric-level-range';
+import { CompetencyLevelScroller } from '../../shared/competency-level-scroller/competency-level-scroller';
 import { EvidenceListItem } from '../../shared/evidence-list-item/evidence-list-item';
 import { EvidenceService } from '../../services/evidence.service';
 import { NotesService } from '../../services/notes.service';
@@ -44,7 +44,7 @@ import { NoteValueRating } from '../../shared/note-value-rating/note-value-ratin
     MatTooltipModule,
     EvidenceListItem,
     NoteValueRating,
-    RubricLevelRange,
+    CompetencyLevelScroller,
   ],
   templateUrl: './note-form.html',
   styleUrl: './note-form.scss',
