@@ -104,7 +104,10 @@
         }
         <blockquote class="suggested-note">{{ event.suggested_note_body }}</blockquote>
         @if (event.evidence_excerpt) {
-          <blockquote class="evidence-excerpt">{{ event.evidence_excerpt }}</blockquote>
+          <figure class="source-evidence">
+            <figcaption>Source excerpt</figcaption>
+            <blockquote class="evidence-excerpt">{{ event.evidence_excerpt }}</blockquote>
+          </figure>
         }
         @if (!isPersonKnown(event.person_name)) {
           <p class="unknown-person-hint">Add {{ event.person_name }} above to save this note.</p>
