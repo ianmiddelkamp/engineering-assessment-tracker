@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
@@ -18,6 +18,7 @@ import { AssessmentsService } from '../../services/assessments.service';
 import { NotesService } from '../../services/notes.service';
 import { PeopleService } from '../../services/people.service';
 import { RubricService } from '../../services/rubric.service';
+import { NoteListItem } from '../../shared/note-list-item/note-list-item';
 
 @Component({
   selector: 'app-assessment-form',
@@ -32,12 +33,14 @@ import { RubricService } from '../../services/rubric.service';
     MatInputModule,
     MatRadioModule,
     CompetencyLevelScroller,
+    NoteListItem,
   ],
   templateUrl: './assessment-form.html',
   styleUrl: './assessment-form.scss',
 })
 export class AssessmentForm {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private assessmentsService = inject(AssessmentsService);
   private rubricService = inject(RubricService);
   private notesService = inject(NotesService);
@@ -54,10 +57,24 @@ export class AssessmentForm {
   competencies = signal<Competency[]>([]);
   notes = signal<Note[]>([]);
   levelOrderById = signal<Map<number, number>>(new Map());
+  currentStepIndex = signal(0);
 
   isFinal = computed(() => this.assessment()?.status === 'final');
   isArchived = computed(() => this.assessment()?.status === 'archived');
   isReadOnly = computed(() => this.isFinal() || this.isArchived());
+  currentRating = computed(() => this.assessment()?.ratings[this.currentStepIndex()] ?? null);
+  showLookingAhead = computed(() => {
+    const assessment = this.assessment();
+    return !!assessment &&
+      assessment.assessor_kind === 'self' &&
+      this.currentStepIndex() === assessment.ratings.length;
+  });
+  stepCount = computed(() => {
+    const assessment = this.assessment();
+    return assessment
+      ? assessment.ratings.length + (assessment.assessor_kind === 'self' ? 1 : 0)
+      : 0;
+  });
 
   title = computed(() => {
     const assessment = this.assessment();
@@ -81,6 +98,8 @@ export class AssessmentForm {
   reload(): void {
     this.assessmentsService.get(this.assessmentId).subscribe((assessment) => {
       this.assessment.set(assessment);
+      const requestedStep = Number(this.route.snapshot.queryParamMap.get('step'));
+      this.goToStep(Number.isInteger(requestedStep) ? requestedStep : 0);
       this.notesService.listForPerson(assessment.person_id).subscribe((notes) => this.notes.set(notes));
       this.peopleService.get(assessment.person_id).subscribe((person) => this.person.set(person));
     });
@@ -96,6 +115,50 @@ export class AssessmentForm {
 
   notesFor(competencyId: number): Note[] {
     return this.notes().filter((n) => n.competency_id === competencyId);
+  }
+
+  editNote(note: Note): void {
+    const assessment = this.assessment();
+    if (!assessment) return;
+    this.router.navigate(
+      ['/people', assessment.person_id, 'notes', note.id, 'edit'],
+      { queryParams: { assessment_id: assessment.id, step: this.currentStepIndex() } },
+    );
+  }
+
+  archiveNote(note: Note): void {
+    this.confirmationDialog
+      .confirm({
+        title: 'Archive this note?',
+        message: 'It will be hidden from the active timeline, but not deleted.',
+        confirmText: 'Archive',
+        destructive: true,
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+        this.notesService.archive(note.id).subscribe(() => {
+          this.notes.update((notes) => notes.filter((item) => item.id !== note.id));
+        });
+      });
+  }
+
+  unarchiveNote(note: Note): void {
+    this.notesService.unarchive(note.id).subscribe((updated) => {
+      this.notes.update((notes) => [...notes.filter((item) => item.id !== note.id), updated]);
+    });
+  }
+
+  goToStep(index: number): void {
+    const count = this.stepCount();
+    this.currentStepIndex.set(count ? Math.min(Math.max(index, 0), count - 1) : 0);
+  }
+
+  previousStep(): void {
+    this.goToStep(this.currentStepIndex() - 1);
+  }
+
+  nextStep(): void {
+    this.goToStep(this.currentStepIndex() + 1);
   }
 
   setRating(rating: AssessmentRating, value: Rating): void {

@@ -48,10 +48,12 @@ docker compose up
 - API: http://localhost:3000
 
 AI analysis requires an Anthropic API key. Add it to a root-level `.env` file
-(which is gitignored) before starting the API:
+(which is gitignored) before starting the API. Copy `.env.example` and replace
+the placeholders:
 
 ```dotenv
 ANTHROPIC_API_KEY=your_anthropic_api_key
+GITHUB_TOKEN=
 ```
 
 If Compose is already running, recreate the API container after adding the key:
@@ -80,22 +82,23 @@ a shorter section of content.
 
 ### Database setup
 
-First-time setup (create the databases, run migrations, and seed the rubric):
+For first-time setup, create and migrate the Rails database explicitly:
 
 ```bash
-docker compose exec api bin/rails db:create db:migrate db:seed
+docker compose exec api bin/rails db:create db:migrate
 ```
 
-For an existing checkout after pulling new migrations, apply them with:
+Then seed the rubric after configuring it. For an existing checkout after pulling new migrations,
+apply them with:
 
 ```bash
 docker compose exec api bin/rails db:migrate
 ```
 
-`db:seed` loads competencies/levels/descriptors/examples from a rubric YAML file (see "Rubric
-content" below). On first run, the web app will redirect to a setup screen where you create your
-own person record (`is_self: true`). Re-running the rubric loader (`bin/rails rubric:seed`) is
-safe — it's idempotent, so it's fine to rerun after editing the rubric.
+Compose creates the PostgreSQL container and `app_development` database, but the development API
+container does not run database preparation automatically. On first run, after the rubric is
+seeded, the web app will redirect to a setup screen where you create your own person record
+(`is_self: true`).
 
 ### Rubric content
 
@@ -109,6 +112,19 @@ safe — it's idempotent, so it's fine to rerun after editing the rubric.
    run `bin/rails rubric:seed`.
 2. `knowledge_base/Rubric/sample_rubric.yml` — a small generic placeholder, committed to the repo,
    used when no local rubric is present. This is what a fresh clone seeds from.
+
+Seed the rubric after choosing or creating a rubric file:
+
+```bash
+docker compose exec api bin/rails db:seed
+```
+
+`db:seed` loads competencies, levels, descriptors, and examples through `RubricSeeder`.
+Re-running the rubric loader directly is also safe because it is idempotent:
+
+```bash
+docker compose exec api bin/rails rubric:seed
+```
 
 ## Running tests
 

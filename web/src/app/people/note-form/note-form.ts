@@ -67,6 +67,9 @@ export class NoteForm {
   personId = Number(this.route.snapshot.paramMap.get('id'));
   noteId = this.route.snapshot.paramMap.get('noteId') ? Number(this.route.snapshot.paramMap.get('noteId')) : null;
   isEditing = this.noteId !== null;
+  returnAssessmentId = this.queryPositiveInteger('assessment_id');
+  returnStep = this.queryNonNegativeInteger('step') ?? 0;
+  initialCompetencyId = this.queryPositiveInteger('competency_id');
 
   competencies = signal<Competency[]>([]);
   person = signal<Person | null>(null);
@@ -104,9 +107,32 @@ export class NoteForm {
       .subscribe((levels) => this.levelOrderById.set(new Map(levels.map((l) => [l.id, l.display_order]))));
     this.peopleService.get(this.personId).subscribe((person) => this.person.set(person));
 
+    if (this.noteId === null && this.initialCompetencyId !== null) {
+      this.form.controls.competency_id.setValue(this.initialCompetencyId);
+    }
+
     if (this.noteId !== null) {
       this.loadNote(this.noteId);
     }
+  }
+
+  private queryPositiveInteger(name: string): number | null {
+    const raw = this.route.snapshot.queryParamMap.get(name);
+    const value = Number(raw);
+    return raw && Number.isSafeInteger(value) && value > 0 ? value : null;
+  }
+
+  private queryNonNegativeInteger(name: string): number | null {
+    const raw = this.route.snapshot.queryParamMap.get(name);
+    const value = Number(raw);
+    return raw && Number.isSafeInteger(value) && value >= 0 ? value : null;
+  }
+
+  cancelAssessmentNote(): void {
+    if (this.returnAssessmentId === null) return;
+    this.router.navigate(['/assessments', this.returnAssessmentId], {
+      queryParams: { step: this.returnStep },
+    });
   }
 
   private loadNote(noteId: number): void {
@@ -133,12 +159,25 @@ export class NoteForm {
 
     if (this.noteId !== null) {
       this.notesService.update(this.noteId, payload).subscribe(() => {
-        this.router.navigate(['/people', this.personId]);
+        if (this.returnAssessmentId !== null) {
+          this.router.navigate(['/assessments', this.returnAssessmentId], {
+            queryParams: { step: this.returnStep },
+          });
+        } else {
+          this.router.navigate(['/people', this.personId]);
+        }
       });
       return;
     }
 
     this.notesService.create(this.personId, payload).subscribe((note) => {
+      if (this.returnAssessmentId !== null) {
+        this.router.navigate(['/assessments', this.returnAssessmentId], {
+          queryParams: { step: this.returnStep },
+        });
+        return;
+      }
+
       // Evidence items need a note to attach to, so a brand-new note lands straight in its own
       // edit page instead of back on the person - that's where "add evidence" actually works.
       this.router.navigate(['/people', this.personId, 'notes', note.id, 'edit']);

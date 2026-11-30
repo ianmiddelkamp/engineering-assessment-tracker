@@ -10,14 +10,22 @@ describe('NoteForm', () => {
   let httpMock: HttpTestingController;
   let router: Router;
 
-  function create(params: Record<string, string>) {
+  function create(params: Record<string, string>, queryParams: Record<string, string> = {}) {
     TestBed.configureTestingModule({
       imports: [NoteForm],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(params) } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap(params),
+              queryParamMap: convertToParamMap(queryParams),
+            },
+          },
+        },
       ],
     });
 
@@ -52,6 +60,38 @@ describe('NoteForm', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/people', 1, 'notes', 42, 'edit']);
   });
 
+  it('creates a competency note and returns to the originating assessment step', () => {
+    create({ id: '1' }, { assessment_id: '7', competency_id: '10', step: '2' });
+    expect(component.form.controls.competency_id.value).toBe(10);
+    component.form.setValue({
+      competency_id: 10,
+      occurred_on: new Date('2026-03-10'),
+      body: 'did a thing',
+      value_rating: null,
+    });
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    component.submit();
+
+    httpMock.expectOne(`${API_BASE_URL}/people/1/notes`).flush({ id: 42 });
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/assessments', 7], {
+      queryParams: { step: 2 },
+    });
+  });
+
+  it('cancels an assessment note without creating it and returns to the same step', () => {
+    create({ id: '1' }, { assessment_id: '7', competency_id: '10', step: '2' });
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    component.cancelAssessmentNote();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/assessments', 7], {
+      queryParams: { step: 2 },
+    });
+    httpMock.expectNone(`${API_BASE_URL}/people/1/notes`);
+  });
+
   it('edit mode loads the note and its evidences, then navigates back to the person on save', () => {
     create({ id: '1', noteId: '42' });
     httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({
@@ -72,6 +112,27 @@ describe('NoteForm', () => {
     httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({});
 
     expect(navigateSpy).toHaveBeenCalledWith(['/people', 1]);
+  });
+
+  it('returns to the originating assessment after editing a note', () => {
+    create({ id: '1', noteId: '42' }, { assessment_id: '7', step: '2' });
+    httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({
+      id: 42,
+      competency_id: 10,
+      occurred_on: '2026-03-10',
+      body: 'did a thing',
+      value_rating: null,
+      evidences: [],
+    });
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    component.submit();
+
+    httpMock.expectOne(`${API_BASE_URL}/notes/42`).flush({});
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/assessments', 7], {
+      queryParams: { step: 2 },
+    });
   });
 
   it('addEvidence appends the created item and resets the form', () => {

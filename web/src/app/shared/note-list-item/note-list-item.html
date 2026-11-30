@@ -1,0 +1,33 @@
+<mat-card class="note-card" [class.archived]="note().archived">
+  <div class="note-header">
+    @if (showPerson()) {
+      <span class="person-name">
+        <a [routerLink]="['/people', note().person_id]">{{ note().person_name }}</a>
+      </span>
+    }
+    <span class="competency-chip">{{ note().competency_name || 'General' }}</span>
+    @if (note().value_rating !== null) {
+      <span class="value-rating" [attr.aria-label]="'Note value: ' + note().value_rating + ' out of 5'">
+        ★ {{ note().value_rating }}/5
+      </span>
+    }
+    <span class="note-date">{{ note().occurred_on }}</span>
+  </div>
+  <p>{{ note().body }}</p>
+  @if (showActions()) {
+    <div class="note-actions">
+      <button mat-icon-button (click)="edit.emit(note())" matTooltip="Edit">
+        <mat-icon>edit</mat-icon>
+      </button>
+      @if (note().archived) {
+        <button mat-icon-button (click)="unarchive.emit(note())" matTooltip="Unarchive">
+          <mat-icon>unarchive</mat-icon>
+        </button>
+      } @else {
+        <button mat-icon-button (click)="archive.emit(note())" matTooltip="Archive">
+          <mat-icon>archive</mat-icon>
+        </button>
+      }
+    </div>
+  }
+</mat-card>

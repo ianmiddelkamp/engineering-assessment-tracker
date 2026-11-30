@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { AssessmentForm } from './assessment-form';
 import { API_BASE_URL } from '../../api-base-url';
 import { Assessment } from '../../models/assessment';
+import { Note } from '../../models/person';
 import { Competency, Level } from '../../models/rubric';
 import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dialog.service';
 
@@ -53,6 +54,7 @@ function assessment(overrides: Partial<Assessment> = {}): Assessment {
 describe('AssessmentForm', () => {
   let component: AssessmentForm;
   let httpMock: HttpTestingController;
+  let router: Router;
   let confirmationDialog: { confirm: ReturnType<typeof vi.fn> };
 
   function createWith(assessmentFixture: Assessment) {
@@ -62,9 +64,15 @@ describe('AssessmentForm', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ id: '7' }) } },
+          useValue: {
+            snapshot: {
+              paramMap: convertToParamMap({ id: '7' }),
+              queryParamMap: convertToParamMap({}),
+            },
+          },
         },
         { provide: ConfirmationDialogService, useValue: confirmationDialog },
       ],
@@ -73,6 +81,7 @@ describe('AssessmentForm', () => {
     const fixture = TestBed.createComponent(AssessmentForm);
     component = fixture.componentInstance;
     httpMock = TestBed.inject(HttpTestingController);
+    router = TestBed.inject(Router);
 
     httpMock.expectOne(`${API_BASE_URL}/assessments/7`).flush(assessmentFixture);
     httpMock.expectOne(`${API_BASE_URL}/people/${assessmentFixture.person_id}/notes`).flush([]);
@@ -102,6 +111,112 @@ describe('AssessmentForm', () => {
     createWith(assessment({ assessor_kind: 'self' }));
 
     expect(component.title()).toBe('Self Assessment');
+  });
+
+  it('steps through each competency before the self-assessment looking-ahead step', () => {
+    createWith(
+      assessment({
+        ratings: [
+          {
+            id: 1,
+            assessment_id: 7,
+            competency_id: 10,
+            competency_name: 'Correctness',
+            rating: 'meeting',
+            justification: null,
+          },
+          {
+            id: 2,
+            assessment_id: 7,
+            competency_id: 11,
+            competency_name: 'Communication',
+            rating: 'approaching',
+            justification: null,
+          },
+        ],
+      }),
+    );
+
+    expect(component.currentRating()?.competency_name).toBe('Correctness');
+    component.nextStep();
+    expect(component.currentRating()?.competency_name).toBe('Communication');
+    component.nextStep();
+    expect(component.currentRating()).toBeNull();
+    expect(component.showLookingAhead()).toBe(true);
+    component.previousStep();
+    expect(component.currentRating()?.competency_name).toBe('Communication');
+  });
+
+  it('opens a note for editing and returns to the current assessment step', () => {
+    createWith(
+      assessment({
+        ratings: [
+          {
+            id: 1,
+            assessment_id: 7,
+            competency_id: 10,
+            competency_name: 'Correctness',
+            rating: 'meeting',
+            justification: null,
+          },
+          {
+            id: 2,
+            assessment_id: 7,
+            competency_id: 11,
+            competency_name: 'Communication',
+            rating: 'approaching',
+            justification: null,
+          },
+        ],
+      }),
+    );
+    component.nextStep();
+    const navigateSpy = vi.spyOn(router, 'navigate');
+    const note: Note = {
+      id: 5,
+      person_id: 1,
+      person_name: 'Jane',
+      competency_id: 11,
+      competency_name: 'Communication',
+      evidences: [],
+      body: 'did a thing',
+      occurred_on: '2026-01-01',
+      value_rating: null,
+      archived: false,
+      created_at: '',
+    };
+
+    component.editNote(note);
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/people', 1, 'notes', 5, 'edit'], {
+      queryParams: { assessment_id: 7, step: 1 },
+    });
+  });
+
+  it('confirms note archiving and removes the archived note from the list', () => {
+    createWith(assessment());
+    const note: Note = {
+      id: 5,
+      person_id: 1,
+      person_name: 'Jane',
+      competency_id: 10,
+      competency_name: 'Correctness',
+      evidences: [],
+      body: 'did a thing',
+      occurred_on: '2026-01-01',
+      value_rating: null,
+      archived: false,
+      created_at: '',
+    };
+    component.notes.set([note]);
+
+    component.archiveNote(note);
+
+    expect(confirmationDialog.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Archive this note?', destructive: true }),
+    );
+    httpMock.expectOne(`${API_BASE_URL}/notes/5`).flush({ ...note, archived: true });
+    expect(component.notes()).toEqual([]);
   });
 
   it('isReadOnly is true for final and archived, false for draft', () => {

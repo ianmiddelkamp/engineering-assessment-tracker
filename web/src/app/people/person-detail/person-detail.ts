@@ -21,6 +21,7 @@ import { PeopleService } from '../../services/people.service';
 import { RubricService } from '../../services/rubric.service';
 import { PersonAvatar } from '../../shared/person-avatar/person-avatar';
 import { PersonForm, PersonFormValue } from '../../shared/person-form/person-form';
+import { NoteListItem } from '../../shared/note-list-item/note-list-item';
 
 @Component({
   selector: 'app-person-detail',
@@ -36,6 +37,7 @@ import { PersonForm, PersonFormValue } from '../../shared/person-form/person-for
     MatTooltipModule,
     PersonAvatar,
     PersonForm,
+    NoteListItem,
   ],
   templateUrl: './person-detail.html',
   styleUrl: './person-detail.scss',
