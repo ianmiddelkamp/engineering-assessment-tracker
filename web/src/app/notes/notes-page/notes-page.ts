@@ -1,16 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { Note } from '../../models/person';
 import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dialog.service';
+import { NoteListItem } from '../../shared/note-list-item/note-list-item';
 import { NotesService } from '../../services/notes.service';
 
 @Component({
   selector: 'app-notes-page',
-  imports: [RouterLink, MatButtonModule, MatCardModule, MatIconModule, MatTooltipModule],
+  imports: [MatButtonModule, NoteListItem],
   templateUrl: './notes-page.html',
   styleUrl: './notes-page.scss',
 })

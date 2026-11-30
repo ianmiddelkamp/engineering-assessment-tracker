@@ -8,35 +8,14 @@
 @if (notes().length) {
   <div class="notes">
     @for (note of notes(); track note.id) {
-      <mat-card class="note-card" [class.archived]="note.archived">
-        <div class="note-header">
-          <span class="person-name">
-            <a [routerLink]="['/people', note.person_id]">{{ note.person_name }}</a>
-          </span>
-          <span class="competency-chip">{{ note.competency_name || 'General' }}</span>
-          @if (note.value_rating !== null) {
-            <span class="value-rating" [attr.aria-label]="'Note value: ' + note.value_rating + ' out of 5'">
-              ★ {{ note.value_rating }}/5
-            </span>
-          }
-          <span class="note-date">{{ note.occurred_on }}</span>
-        </div>
-        <p>{{ note.body }}</p>
-        <div class="note-actions">
-          <button mat-icon-button (click)="editNote(note)" matTooltip="Edit">
-            <mat-icon>edit</mat-icon>
-          </button>
-          @if (note.archived) {
-            <button mat-icon-button (click)="unarchiveNote(note)" matTooltip="Unarchive">
-              <mat-icon>unarchive</mat-icon>
-            </button>
-          } @else {
-            <button mat-icon-button (click)="archiveNote(note)" matTooltip="Archive">
-              <mat-icon>archive</mat-icon>
-            </button>
-          }
-        </div>
-      </mat-card>
+      <app-note-list-item
+        [note]="note"
+        [showPerson]="true"
+        [showActions]="true"
+        (edit)="editNote($event)"
+        (archive)="archiveNote($event)"
+        (unarchive)="unarchiveNote($event)"
+      />
     }
   </div>
 } @else {

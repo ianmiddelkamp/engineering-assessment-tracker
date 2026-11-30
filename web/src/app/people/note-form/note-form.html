@@ -41,9 +41,14 @@
       (ratingChange)="form.controls.value_rating.setValue($event)"
     />
 
-    <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
-      {{ isEditing ? 'Save changes' : 'Save note' }}
-    </button>
+    <div class="form-actions">
+      @if (!isEditing && returnAssessmentId !== null) {
+        <button mat-button type="button" (click)="cancelAssessmentNote()">Cancel</button>
+      }
+      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+        {{ isEditing ? 'Save changes' : 'Save note' }}
+      </button>
+    </div>
   </form>
 </mat-card>
 

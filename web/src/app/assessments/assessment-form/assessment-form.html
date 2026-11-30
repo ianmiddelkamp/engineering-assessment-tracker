@@ -28,7 +28,14 @@
     </div>
   </div>
 
-  @for (rating of a.ratings; track rating.id) {
+  @if (stepCount()) {
+    <div class="wizard-progress" aria-live="polite">
+      <span>Step {{ currentStepIndex() + 1 }} of {{ stepCount() }}</span>
+      <strong>{{ currentRating()?.competency_name ?? 'Looking ahead' }}</strong>
+    </div>
+  }
+
+  @if (currentRating(); as rating) {
     <mat-card class="competency-card">
       <h2>{{ rating.competency_name }}</h2>
 
@@ -38,17 +45,6 @@
           [currentLevelId]="a.level_id"
           [levelOrderById]="levelOrderById()"
         />
-      }
-
-      @if (notesFor(rating.competency_id).length) {
-        <div class="notes-hint">
-          <strong>Notes on record:</strong>
-          <ul>
-            @for (note of notesFor(rating.competency_id); track note.id) {
-              <li>{{ note.occurred_on }} — {{ note.body }}</li>
-            }
-          </ul>
-        </div>
       }
 
       <mat-radio-group
@@ -72,32 +68,85 @@
         ></textarea>
       </mat-form-field>
     </mat-card>
+
+    <section class="assessment-notes">
+      <div class="assessment-notes-header">
+        <h3>Notes for this competency</h3>
+        @if (!isReadOnly()) {
+          <a
+            mat-stroked-button
+            [routerLink]="['/people', a.person_id, 'notes', 'new']"
+            [queryParams]="{
+              assessment_id: a.id,
+              competency_id: rating.competency_id,
+              step: currentStepIndex()
+            }"
+          >
+            <mat-icon>note_add</mat-icon>
+            Add note
+          </a>
+        }
+      </div>
+      @if (notesFor(rating.competency_id).length) {
+        <div class="notes">
+          @for (note of notesFor(rating.competency_id); track note.id) {
+            <app-note-list-item
+              [note]="note"
+              [showActions]="true"
+              (edit)="editNote($event)"
+              (archive)="archiveNote($event)"
+              (unarchive)="unarchiveNote($event)"
+            />
+          }
+        </div>
+      } @else {
+        <p class="empty-notes">No notes for this competency yet.</p>
+      }
+    </section>
   }
 
-  @if (a.assessor_kind === 'self') {
-  <mat-card class="competency-card">
-    <h2>Looking ahead (optional)</h2>
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>What you're working toward</mat-label>
-      <textarea
-        matInput
-        rows="2"
-        [(ngModel)]="a.working_toward"
-        (ngModelChange)="saveLookingAhead()"
-        [disabled]="isReadOnly()"
-      ></textarea>
-    </mat-form-field>
-    <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Where you need support</mat-label>
-      <textarea
-        matInput
-        rows="2"
-        [(ngModel)]="a.need_support"
-        (ngModelChange)="saveLookingAhead()"
-        [disabled]="isReadOnly()"
-      ></textarea>
-    </mat-form-field>
-  </mat-card>
+  @if (showLookingAhead()) {
+    <mat-card class="competency-card">
+      <h2>Looking ahead (optional)</h2>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>What you're working toward</mat-label>
+        <textarea
+          matInput
+          rows="2"
+          [(ngModel)]="a.working_toward"
+          (ngModelChange)="saveLookingAhead()"
+          [disabled]="isReadOnly()"
+        ></textarea>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Where you need support</mat-label>
+        <textarea
+          matInput
+          rows="2"
+          [(ngModel)]="a.need_support"
+          (ngModelChange)="saveLookingAhead()"
+          [disabled]="isReadOnly()"
+        ></textarea>
+      </mat-form-field>
+    </mat-card>
+  }
+
+  @if (stepCount()) {
+    <div class="wizard-navigation">
+      <button mat-stroked-button (click)="previousStep()" [disabled]="currentStepIndex() === 0">
+        <mat-icon>arrow_back</mat-icon>
+        Previous
+      </button>
+      <span>Step {{ currentStepIndex() + 1 }} of {{ stepCount() }}</span>
+      @if (currentStepIndex() < stepCount() - 1) {
+        <button mat-raised-button color="primary" (click)="nextStep()">
+          Next
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      }
+    </div>
+  } @else {
+    <p class="empty-notes">No competencies are available for this assessment.</p>
   }
 
   <a mat-button [routerLink]="['/people', a.person_id]">← Back to person</a>

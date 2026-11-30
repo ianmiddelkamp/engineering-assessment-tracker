@@ -11,6 +11,8 @@ import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dia
 function person(overrides: Partial<Person> = {}): Person {
   return {
     id: 1,
+    first_name: 'Jane',
+    last_name: '',
     name: 'Jane',
     is_self: false,
     current_level_id: 2,
@@ -52,6 +54,7 @@ describe('PersonDetail', () => {
     httpMock.expectOne(`${API_BASE_URL}/people/1`).flush(person());
     httpMock.expectOne(`${API_BASE_URL}/people/1/notes`).flush([]);
     httpMock.expectOne((r) => r.url === `${API_BASE_URL}/people/1/assessments`).flush([]);
+    httpMock.expectOne(`${API_BASE_URL}/levels`).flush([]);
   });
 
   afterEach(() => httpMock.verify());
