@@ -1,24 +1,15 @@
-# README
+# Assessment Tracker API
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Rails JSON API for the Assessment Tracker, namespaced under `/api/v1`. The supported setup uses
+Docker Compose from the repository root; see the root [README](../README.md) for stack startup,
+environment configuration, database setup, rubric seeding, and application behavior.
 
-Things you may want to cover:
+Useful commands from the repository root:
 
-* Ruby version
+```bash
+docker compose exec api bin/rails db:migrate
+docker compose exec api bin/rails db:seed
+docker compose exec api bin/test
+```
 
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+`bin/test` prepares and uses the dedicated `app_test` database.

@@ -15,7 +15,8 @@ reviewing notes instead of reconstructing memory from scratch.
 ## Core concepts
 
 - **People** — anyone you track, including yourself (flagged `is_self`). Each person has a
-  current rubric level (SWE1–SWE5, SEC2).
+  current rubric level (SWE1–SWE5, SEC2) and can have aliases such as a username used in PR
+  reviews.
 - **Rubric** — competencies × levels, loaded from a YAML file into the database by a seed task.
   Each competency/level pair has behavioral descriptor text, plus "could improve" / "does well"
   examples. Your real rubric is proprietary, so it isn't committed — see "Rubric content" below.
@@ -71,6 +72,13 @@ taken to the response review page automatically.
 The analyzer (Claude Opus) finds competency events and returns them with note text, a supporting
 excerpt, and an event date. It also surfaces people found in the content who aren't yet in your
 team — you can add them directly from the review page before saving their events.
+
+Known aliases are included when the analyzer identifies people, so a PR username can resolve to
+the corresponding person. If a suggested person is someone already in your team, link them on the
+review page and optionally add the suggested name as an alias. Events then display the person's
+canonical name. Each response stores its own link records; the review page shows and lets you
+remove user-created links. Removing an alias also removes its response links and unlinks their
+events.
 
 On the review page, rate each event from 1–5 stars and choose **Save as note**. Rating 1 or 5
 triggers a calibration label (via Claude Haiku) that is stored and injected into future analyses.
@@ -146,7 +154,8 @@ docker compose exec web npx ng test --watch=false
 api/              Rails API
   app/models/          Competency, Level, RubricDescriptor, RubricExample, Person, Evidence,
                         Note, Assessment, AssessmentRating, NoteSuggestion,
-                        AiCalibrationExample, AnalyzeResponse, AnalyzeResponseEvent
+                        AiCalibrationExample, PersonAlias, AnalyzeResponse,
+                        AnalyzeResponseEvent, AnalyzeResponsePersonLink
   app/controllers/api/v1/   JSON API, namespaced under /api/v1
   app/services/         ContentAnalyzer (AI event extraction), CalibrationLabelGenerator
                         (AI calibration labels), RubricSeeder (loads rubric YAML),
@@ -182,17 +191,19 @@ knowledge_base/   Rubric YAML — sample_rubric.yml (committed) and rubric.local
 - **Assessing someone isn't "being their manager."** The UI derives self vs. other automatically
   from whether the person is you — there's no manual picker, and no assumption of a management
   relationship.
-- **Archiving, not deleting.** Both notes and assessments use an archived flag rather than
-  destructive deletes, so history stays available but doesn't clutter the active view.
+- **Archiving in routine workflows.** The UI archives notes and assessments so history stays
+  available but doesn't clutter the active view. Deleting a person also removes their dependent
+  records; response events linked through their aliases are unlinked.
 - **Evidence source types are free text**, not an enum — evidence can come from all kinds of
   sources (PRs, ticket systems, postmortems, meeting transcripts, internal logs, ...) and locking
   that down would mean a migration every time a new one came up.
 - **AI analysis creates notes from events.** The event's suggested note body becomes the note;
   its quoted source excerpt and optional URL are kept as evidence rather than duplicating the note
   body as another evidence item.
-- **Analysis sessions are persisted.** Every analysis run is saved as an `AnalyzeResponse` with
-  its events as `AnalyzeResponseEvents`. You can return to a session later to rate and save events
-  you skipped the first time.
+- **Analysis sessions and person links are persisted.** Every analysis run is saved as an
+  `AnalyzeResponse` with its events and response-specific person-link records. Alias matches are
+  recorded separately from user-created links. You can return to a session later to rate and save
+  events you skipped the first time.
 - **First run redirects to setup.** There's no seeded "Me" person — a route guard checks for an
   `is_self` person on the home route and redirects to `/setup` if none exists. The setup form
   creates your own person record with `is_self: true`.
