@@ -2,6 +2,7 @@ class Note < ApplicationRecord
   belongs_to :person
   belongs_to :competency, optional: true
   has_many :evidences, dependent: :destroy
+  has_many :analyze_response_events, dependent: :nullify
 
   validates :body, presence: true
   validates :occurred_on, presence: true
