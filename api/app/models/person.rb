@@ -4,6 +4,9 @@ class Person < ApplicationRecord
   has_many :notes, dependent: :destroy
   has_many :note_suggestions, dependent: :destroy
   has_many :assessments, dependent: :destroy
+  has_many :person_aliases, dependent: :destroy
+  has_many :analyze_response_events, dependent: :nullify
+  has_many :analyze_response_person_links, dependent: :destroy
   has_one_attached :avatar
 
   validates :first_name, presence: true

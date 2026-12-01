@@ -19,6 +19,35 @@
   margin-bottom: 16px;
 }
 
+.person-links-section {
+  margin-bottom: 20px;
+
+  h2 { margin: 0 0 8px; }
+}
+
+.person-links {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.person-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.person-link-row + .person-link-row { border-top: 1px solid var(--mat-sys-outline-variant); }
+
+.link-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.person-link-row button { margin-left: auto; }
+
 .content-card {
   padding: 16px 20px;
   margin-bottom: 20px;
@@ -47,6 +76,31 @@
 
 .suggested-person-card {
   padding: 12px 16px;
+}
+
+.suggested-person-name {
+  margin: 0 0 8px;
+}
+
+.link-person-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .person-select { min-width: 220px; }
+}
+
+.alias-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.add-person-divider {
+  margin: 4px 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
 }
 
 .person-add-row {

@@ -1,5 +1,10 @@
 import { Evidence } from './evidence';
 
+export interface PersonAlias {
+  id: number;
+  name: string;
+}
+
 export interface Person {
   id: number;
   first_name: string;
@@ -11,6 +16,7 @@ export interface Person {
   title: string | null;
   active: boolean;
   avatar_url: string | null;
+  aliases: PersonAlias[];
 }
 
 export interface Note {

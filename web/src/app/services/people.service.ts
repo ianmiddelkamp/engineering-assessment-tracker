@@ -38,4 +38,8 @@ export class PeopleService {
     form.append('person[avatar]', file);
     return this.http.patch<Person>(`${API_BASE_URL}/people/${id}`, form);
   }
+
+  removeAlias(personId: number, aliasId: number): Observable<void> {
+    return this.http.delete<void>(`${API_BASE_URL}/people/${personId}/person_aliases/${aliasId}`);
+  }
 }

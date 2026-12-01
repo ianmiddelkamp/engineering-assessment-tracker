@@ -7,7 +7,6 @@ import { NotesPage } from './notes/notes-page/notes-page';
 import { AssessmentForm } from './assessments/assessment-form/assessment-form';
 import { AiAnalysis } from './ai-analysis/ai-analysis';
 import { AnalyzeResponsesList } from './analyze-responses/analyze-responses-list/analyze-responses-list';
-import { AnalyzeResponseDetail } from './analyze-responses/analyze-response-detail/analyze-response-detail';
 import { Setup } from './setup/setup';
 import { setupGuard } from './setup/setup.guard';
 import { RubricPage } from './rubric/rubric-page/rubric-page';
@@ -23,6 +22,6 @@ export const routes: Routes = [
   { path: 'assessments/:id', component: AssessmentForm },
   { path: 'analyze', component: AiAnalysis },
   { path: 'analyze-responses', component: AnalyzeResponsesList },
-  { path: 'analyze-responses/:id', component: AnalyzeResponseDetail },
+  { path: 'analyze-responses/:id', loadComponent: () => import('./analyze-responses/analyze-response-detail/analyze-response-detail').then((m) => m.AnalyzeResponseDetail) },
   { path: 'rubric', component: RubricPage },
 ];

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,8 +68,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_030000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "calibration_fired", default: false, null: false
+    t.bigint "person_id"
+    t.string "original_person_name"
+    t.boolean "person_alias_created", default: false, null: false
+    t.boolean "person_link_removed", default: false, null: false
+    t.bigint "analyze_response_person_link_id"
     t.index ["analyze_response_id"], name: "index_analyze_response_events_on_analyze_response_id"
+    t.index ["analyze_response_person_link_id"], name: "idx_on_analyze_response_person_link_id_cb457e5855"
     t.index ["note_id"], name: "index_analyze_response_events_on_note_id"
+    t.index ["person_id"], name: "index_analyze_response_events_on_person_id"
+  end
+
+  create_table "analyze_response_person_links", force: :cascade do |t|
+    t.bigint "analyze_response_id", null: false
+    t.bigint "person_id", null: false
+    t.bigint "person_alias_id"
+    t.string "source_name", null: false
+    t.string "link_type", null: false
+    t.boolean "alias_created", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "analyze_response_id, lower((source_name)::text)", name: "index_analyze_response_person_links_on_response_and_source", unique: true
+    t.index ["analyze_response_id"], name: "index_analyze_response_person_links_on_analyze_response_id"
+    t.index ["person_alias_id"], name: "index_analyze_response_person_links_on_person_alias_id"
+    t.index ["person_id"], name: "index_analyze_response_person_links_on_person_id"
+    t.check_constraint "link_type::text = ANY (ARRAY['user'::character varying, 'alias'::character varying]::text[])", name: "analyze_response_person_links_link_type_check"
   end
 
   create_table "analyze_responses", force: :cascade do |t|
@@ -177,6 +200,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_030000) do
     t.string "last_name", null: false
     t.string "avatar_url"
     t.index ["current_level_id"], name: "index_people_on_current_level_id"
+  end
+
+  create_table "person_aliases", force: :cascade do |t|
+    t.bigint "person_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((name)::text)", name: "index_person_aliases_on_lower_name", unique: true
+    t.index ["person_id"], name: "index_person_aliases_on_person_id"
   end
 
   create_table "rubric_descriptors", force: :cascade do |t|
@@ -354,8 +386,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_030000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "ai_calibration_examples", "competencies"
   add_foreign_key "ai_calibration_examples", "notes"
+  add_foreign_key "analyze_response_events", "analyze_response_person_links", on_delete: :nullify
   add_foreign_key "analyze_response_events", "analyze_responses"
   add_foreign_key "analyze_response_events", "notes"
+  add_foreign_key "analyze_response_events", "people"
+  add_foreign_key "analyze_response_person_links", "analyze_responses"
+  add_foreign_key "analyze_response_person_links", "people"
+  add_foreign_key "analyze_response_person_links", "person_aliases"
   add_foreign_key "assessment_ratings", "assessments"
   add_foreign_key "assessment_ratings", "competencies"
   add_foreign_key "assessments", "levels"
@@ -368,6 +405,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_030000) do
   add_foreign_key "notes", "competencies"
   add_foreign_key "notes", "people"
   add_foreign_key "people", "levels", column: "current_level_id"
+  add_foreign_key "person_aliases", "people"
   add_foreign_key "rubric_descriptors", "competencies"
   add_foreign_key "rubric_descriptors", "levels"
   add_foreign_key "rubric_examples", "competencies"

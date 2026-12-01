@@ -9,6 +9,30 @@
 </div>
 
 @if (response(); as r) {
+  @if (personLinks().length) {
+    <section class="person-links-section">
+      <h2>Linked people</h2>
+      <div class="person-links">
+        @for (link of personLinks(); track link.id) {
+          <div class="person-link-row">
+            <span class="link-source"><strong>{{ link.sourceName }}</strong></span>
+            <span class="link-arrow">→</span>
+            <span class="link-target">
+              <app-person-avatar [avatarUrl]="link.avatarUrl" [name]="link.personName" size="sm" />
+              <strong>{{ link.personName }}</strong>
+            </span>
+            @if (link.aliasCreated) {
+              <span class="alias-added-label">Alias added</span>
+            }
+            <button mat-icon-button (click)="removePersonLink(link)" matTooltip="Remove link" aria-label="Remove link">
+              <mat-icon>link_off</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
   <div class="source-row">
     <button mat-stroked-button (click)="showContent.set(!showContent())">
       <mat-icon>{{ showContent() ? 'expand_less' : 'expand_more' }}</mat-icon>
@@ -28,12 +52,37 @@
       <div class="suggested-people">
         @for (p of unknownPeople(); track p.name) {
           <mat-card class="suggested-person-card">
-            @if (addedPeopleNames().has(p.name.toLowerCase())) {
-              <div class="person-added">
-                <mat-icon>check_circle</mat-icon>
-                <span>{{ p.name }} added</span>
+            <h3 class="suggested-person-name">{{ p.name }}</h3>
+              <div class="link-person-row">
+                <select
+                  class="person-select"
+                  [value]="selectedPersonIds()[p.name.toLowerCase()] ?? ''"
+                  (change)="selectPersonFromDropdown(p.name, $event)"
+                >
+                  <option value="">Link to existing person...</option>
+                  @for (person of people(); track person.id) {
+                    <option [value]="person.id">{{ person.name }}</option>
+                  }
+                </select>
+                @if (selectedPersonIds()[p.name.toLowerCase()]; as selectedPersonId) {
+                  <label class="alias-checkbox">
+                    <input
+                      type="checkbox"
+                      [checked]="aliasNames().has(p.name.toLowerCase())"
+                      (change)="toggleAlias(p.name)"
+                    >
+                    Add as alias
+                  </label>
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="linkSuggestedPerson(p.name, selectedPersonId, aliasNames().has(p.name.toLowerCase()))"
+                  >
+                    Link person
+                  </button>
+                }
               </div>
-            } @else {
+              <p class="add-person-divider">Or add as a new person</p>
               <app-person-form
                 [levels]="levels()"
                 [prefillParts]="p.parts"
@@ -41,7 +90,6 @@
                 (saved)="addPerson(p.name, $event)"
                 [showCancel]="false"
               />
-            }
           </mat-card>
         }
       </div>
@@ -73,8 +121,8 @@
         <div class="event-meta">
           <app-person-avatar [avatarUrl]="event.person_avatar_url" [name]="event.person_name" size="sm" />
           <span class="person-chip">{{ event.person_name }}</span>
-          @if (isPersonKnown(event.person_name)) {
-            @if (personByName(event.person_name); as p) {
+          @if (personForEvent(event)) {
+            @if (personForEvent(event); as p) {
               <button mat-icon-button class="edit-person-btn" (click)="editingPerson.set(p)" matTooltip="Edit {{ p.name }}">
                 <mat-icon>edit</mat-icon>
               </button>
@@ -97,7 +145,7 @@
           @if (expandedScrollerIndices().has(i)) {
             <app-competency-level-scroller
               [competency]="competency"
-              [currentLevelId]="levelIdForPerson(event.person_name)"
+              [currentLevelId]="levelIdForPerson(event)"
               [levelOrderById]="levelOrderById()"
             />
           }
@@ -106,7 +154,7 @@
         @if (event.evidence_excerpt) {
           <blockquote class="evidence-excerpt">{{ event.evidence_excerpt }}</blockquote>
         }
-        @if (!isPersonKnown(event.person_name)) {
+        @if (!personForEvent(event)) {
           <p class="unknown-person-hint">Add {{ event.person_name }} above to save this note.</p>
         } @else {
           <app-note-value-rating

@@ -20,6 +20,7 @@ function person(overrides: Partial<Person> = {}): Person {
     title: null,
     active: true,
     avatar_url: null,
+    aliases: [],
     ...overrides,
   };
 }
@@ -62,6 +63,19 @@ describe('PersonDetail', () => {
   it('assessorKindFor returns self only for the is_self person', () => {
     expect(component.assessorKindFor(person({ is_self: true }))).toBe('self');
     expect(component.assessorKindFor(person({ is_self: false }))).toBe('manager');
+  });
+
+  it('removes an alias after confirmation', () => {
+    const alias = { id: 8, name: '@janed' };
+    component.person.set(person({ aliases: [alias] }));
+
+    component.removeAlias(alias);
+
+    expect(confirmationDialog.confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Remove this alias?', destructive: true }),
+    );
+    httpMock.expectOne(`${API_BASE_URL}/people/1/person_aliases/8`).flush(null);
+    expect(component.person()?.aliases).toEqual([]);
   });
 
   it('navigates to the existing assessment instead of erroring when one already exists', () => {

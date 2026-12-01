@@ -10,6 +10,7 @@ Rails.application.routes.draw do
         resources :notes, only: [ :index, :create ], controller: "notes"
         resources :note_suggestions, only: [ :index ]
         resources :assessments, only: [ :index, :create ]
+        resources :person_aliases, only: [ :destroy ], controller: "person_aliases"
       end
 
       resources :notes, only: [ :index, :show, :update, :destroy ] do
@@ -29,7 +30,13 @@ Rails.application.routes.draw do
       resource :analyze, only: [ :create ], controller: "analyze"
       resource :calibrate, only: [ :create ], controller: "calibrate"
       resources :analyze_responses, only: [ :index, :show ]
-      resources :analyze_response_events, only: [ :update ]
+      resources :analyze_response_events, only: [ :update ] do
+        member do
+          patch :link_person
+          patch :unlink_person
+        end
+      end
+      resources :analyze_response_person_links, only: [ :destroy ]
     end
   end
 end

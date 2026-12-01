@@ -2,7 +2,7 @@ class Api::V1::PeopleController < Api::V1::BaseController
   before_action :set_person, only: %i[show update destroy]
 
   def index
-    render json: Person.all.order(:last_name, :first_name).map { |p| person_json(p) }
+    render json: Person.includes(:person_aliases).order(:last_name, :first_name).map { |p| person_json(p) }
   end
 
   def show
@@ -28,7 +28,7 @@ class Api::V1::PeopleController < Api::V1::BaseController
   private
 
   def set_person
-    @person = Person.find(params[:id])
+    @person = Person.includes(:person_aliases).find(params[:id])
   end
 
   def person_params
@@ -38,6 +38,7 @@ class Api::V1::PeopleController < Api::V1::BaseController
   def person_json(person)
     person.as_json(only: %i[id first_name last_name is_self current_level_id title active]).merge(
       name: person.name,
+      aliases: person.person_aliases.sort_by(&:name).map { |a| { id: a.id, name: a.name } },
       current_level_name: person.current_level.name,
       avatar_url: avatar_url_for(person)
     )

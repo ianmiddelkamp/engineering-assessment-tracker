@@ -1,6 +1,6 @@
 class ContentAnalyzer
   Result = Data.define(:events, :suggested_people, :error)
-  Event = Data.define(:person_name, :competency_name, :event_summary, :suggested_note_body, :evidence_excerpt, :occurred_on)
+  Event = Data.define(:person_name, :matched_alias, :competency_name, :event_summary, :suggested_note_body, :evidence_excerpt, :occurred_on)
   SuggestedPerson = Data.define(:name)
 
   def initialize(people:, competencies:, calibration_examples: [])
@@ -33,6 +33,7 @@ class ContentAnalyzer
     events = (parsed["events"] || []).map do |e|
       Event.new(
         person_name: e["person_name"] || "",
+        matched_alias: e["matched_alias"].presence || "",
         competency_name: e["competency_name"] || "",
         event_summary: e["event_summary"] || "",
         suggested_note_body: e["suggested_note_body"] || "",
@@ -94,7 +95,11 @@ class ContentAnalyzer
   end
 
   def system_prompt
-    people_list = @people.map { |p| "- #{p.name}" }.join("\n")
+    people_list = @people.map do |person|
+      aliases = person.person_aliases.map(&:name)
+      suffix = aliases.any? ? " (also known as: #{aliases.join(', ')})" : ""
+      "- #{person.name}#{suffix}"
+    end.join("\n")
     competency_list = @competencies.map { |c| "- **#{c.name}**: #{c.description}" }.join("\n")
 
     <<~PROMPT
@@ -110,8 +115,9 @@ class ContentAnalyzer
 
       Your job: find concrete, observable events that demonstrate a competency. For each one:
 
-      1. **Who it's about** — match to the closest person in the known people list above. People may appear by first name, nickname, @handle, or initials. Use your best judgment.
+      1. **Who it's about** — match to the closest person in the known people list above, including their aliases. People may appear by first name, nickname, @handle, or initials. Use your best judgment.
          - If the person clearly matches someone in the list, use their exact name from the list.
+         - If you matched them using an alias, put the exact alias from the list in `matched_alias`; otherwise use an empty string.
          - If the person appears in the content but is NOT in the known list, still capture the event using their name as it appears in the content, and add them to `suggested_people`.
          - If you cannot attribute the event to any specific person, skip it.
       2. **Which competency** — pick the best match from the list. Use the exact name.
@@ -126,7 +132,8 @@ class ContentAnalyzer
       {
         "events": [
           {
-            "person_name": "exact name from the known list, or name as it appears in content for unknown people",
+            "person_name": "exact canonical name from the known list, or name as it appears in content for unknown people",
+            "matched_alias": "exact alias used to identify a known person, or empty string",
             "competency_name": "exact competency name",
             "event_summary": "short headline, 5–8 words, no subject",
             "suggested_note_body": "concrete note text",

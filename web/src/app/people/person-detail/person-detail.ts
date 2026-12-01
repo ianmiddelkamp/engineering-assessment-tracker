@@ -11,7 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Assessment, AssessorKind } from '../../models/assessment';
-import { Note, Person } from '../../models/person';
+import { Note, Person, PersonAlias } from '../../models/person';
 import { Level } from '../../models/rubric';
 import { ConfirmationDialogService } from '../../shared/dialogs/confirmation-dialog.service';
 import { AssessmentsService } from '../../services/assessments.service';
@@ -94,6 +94,26 @@ export class PersonDetail {
     } else {
       base.subscribe(finish);
     }
+  }
+
+  removeAlias(alias: PersonAlias): void {
+    this.confirmationDialog.confirm({
+      title: 'Remove this alias?',
+      message: `The alias "${alias.name}" will no longer be associated with ${this.person()?.name ?? 'this person'}.`,
+      confirmText: 'Remove alias',
+      destructive: true,
+    }).subscribe((confirmed) => {
+      if (!confirmed) return;
+      this.peopleService.removeAlias(this.personId, alias.id).subscribe({
+        next: () => {
+          this.person.update((person) => person
+            ? { ...person, aliases: person.aliases.filter((item) => item.id !== alias.id) }
+            : person);
+          this.snackBar.open('Alias removed.', 'Dismiss', { duration: 3000 });
+        },
+        error: () => this.snackBar.open('Failed to remove alias.', 'Dismiss', { duration: 4000 }),
+      });
+    });
   }
 
   reload(): void {

@@ -9,6 +9,8 @@ import { Person } from '../models/person';
 function person(overrides: Partial<Person> = {}): Person {
   return {
     id: 1,
+    first_name: 'Me',
+    last_name: '',
     name: 'Me',
     is_self: true,
     current_level_id: 2,
@@ -16,6 +18,7 @@ function person(overrides: Partial<Person> = {}): Person {
     title: null,
     active: true,
     avatar_url: null,
+    aliases: [],
     ...overrides,
   };
 }

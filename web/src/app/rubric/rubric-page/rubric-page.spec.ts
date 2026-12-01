@@ -37,6 +37,7 @@ describe('RubricPage', () => {
       title: null,
       active: true,
       avatar_url: null,
+      aliases: [],
     };
 
     httpMock.expectOne(`${API_BASE_URL}/competencies`).flush([]);

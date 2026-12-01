@@ -50,6 +50,24 @@
     </mat-card>
   }
 
+  @if (p.aliases.length) {
+    <section class="aliases-section">
+      <div class="assessments-header">
+        <h2>Aliases</h2>
+      </div>
+      <mat-card class="aliases-card">
+        @for (alias of p.aliases; track alias.id) {
+          <div class="alias-row">
+            <span>{{ alias.name }}</span>
+            <button mat-icon-button (click)="removeAlias(alias)" matTooltip="Remove alias {{ alias.name }}" aria-label="Remove alias {{ alias.name }}">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+      </mat-card>
+    </section>
+  }
+
   <div class="assessments-header">
     <h2>Assessments</h2>
     <button mat-button (click)="toggleShowArchivedAssessments()">

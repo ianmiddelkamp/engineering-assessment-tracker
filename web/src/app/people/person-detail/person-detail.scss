@@ -167,3 +167,18 @@
 .empty {
   color: var(--mat-sys-on-surface-variant, #666);
 }
+
+.aliases-section {
+  margin-bottom: 24px;
+}
+
+.aliases-card {
+  padding: 4px 16px;
+}
+
+.alias-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+}

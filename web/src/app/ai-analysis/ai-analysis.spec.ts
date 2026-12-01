@@ -29,6 +29,8 @@ describe('AiAnalysis', () => {
     component.people.set([
       {
         id: 1,
+        first_name: 'Jane',
+        last_name: '',
         name: 'Jane',
         is_self: false,
         current_level_id: 1,
@@ -36,6 +38,7 @@ describe('AiAnalysis', () => {
         title: null,
         active: true,
         avatar_url: null,
+        aliases: [],
       },
     ]);
     component.competencies.set([
